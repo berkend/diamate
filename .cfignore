@@ -10,3 +10,6 @@ supabase/
 package-lock.json
 netlify.toml
 wrangler.toml
+
+# Bring-your-own-key demo: keep it local only, never serve publicly
+DiaMate-Standalone.html
