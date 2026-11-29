@@ -2,6 +2,7 @@
  * DiaMate Reports View
  */
 import { listEntries, downloadCSV } from '../store.js';
+import { icon, iconBadge } from '../icons.js';
 import { SafetyPolicy } from '../safety.js';
 import { mean, stdDev, daysAgo, createToast, t } from '../utils.js';
 import { getEntitlement } from '../ai-assistant.js';
@@ -52,7 +53,7 @@ export function renderReportsView() {
         </div>
         
         <!-- Summary Card -->
-        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); padding: 24px; border-radius: 24px; margin-bottom: 16px; color: white;">
+        <div style="background: var(--primary); padding: 24px; border-radius: 24px; margin-bottom: 16px; color: white;">
             <div style="font-size: 14px; opacity: 0.9; font-weight: 600; margin-bottom: 16px;">${t(`Son ${selectedDays} Gün Özeti`, `Last ${selectedDays} Days Summary`)}</div>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
                 <div style="text-align: center;">
@@ -71,7 +72,7 @@ export function renderReportsView() {
         </div>
         
         <!-- Glucose Distribution -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('Glukoz Dağılımı', 'Glucose Distribution')}</div>
             ${glucoseValues.length > 0 ? `
                 <div style="display: flex; gap: 4px; height: 24px; border-radius: 12px; overflow: hidden; margin-bottom: 16px;">
@@ -95,14 +96,14 @@ export function renderReportsView() {
                 </div>
             ` : `
                 <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
-                    <div style="font-size: 32px; margin-bottom: 8px;">📊</div>
+                    <div style="font-size: 32px; margin-bottom: 8px;">${icon('chart', 29)}</div>
                     <div>${t('Bu dönemde glukoz verisi yok', 'No glucose data for this period')}</div>
                 </div>
             `}
         </div>
         
         <!-- Statistics -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('İstatistikler', 'Statistics')}</div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div style="background: var(--background); padding: 16px; border-radius: 16px; text-align: center;">
@@ -125,36 +126,36 @@ export function renderReportsView() {
         </div>
         
         <!-- Export -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('Veri Dışa Aktar', 'Export Data')}</div>
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
                 <button class="export-btn" data-type="glucose" style="padding: 14px 10px; background: var(--background); border: 2px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;">
-                    🩸 ${t('Glukoz', 'Glucose')}
+                    ${icon('drop', 16)} ${t('Glukoz', 'Glucose')}
                 </button>
                 <button class="export-btn" data-type="meals" style="padding: 14px 10px; background: var(--background); border: 2px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;">
-                    🍽️ ${t('Öğün', 'Meals')}
+                    ${icon('meal', 16)} ${t('Öğün', 'Meals')}
                 </button>
                 <button class="export-btn" data-type="insulin" style="padding: 14px 10px; background: var(--background); border: 2px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;">
-                    💉 ${t('İnsülin', 'Insulin')}
+                    ${icon('syringe', 16)} ${t('İnsülin', 'Insulin')}
                 </button>
             </div>
-            <button id="btnExportPDF" style="width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;">
-                📄 ${t('PDF Rapor İndir', 'Download PDF Report')}
+            <button id="btnExportPDF" style="width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;">
+                ${icon('file', 16)} ${t('PDF Rapor İndir', 'Download PDF Report')}
             </button>
         </div>
         
         <!-- Doctor Share -->
-        <div style="background: white; padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">${t('Doktor ile Paylaş', 'Share with Doctor')}</div>
             <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">${t('Verilerinizi doktorunuzla güvenli bir şekilde paylaşın', 'Securely share your data with your doctor')}</div>
             <button id="btnShareDoctor" style="width: 100%; padding: 14px; background: var(--info); color: white; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                🔗 ${t('Paylaşım Linki Oluştur', 'Create Share Link')}
+                ${icon('link', 16)} ${t('Paylaşım Linki Oluştur', 'Create Share Link')}
             </button>
             <div id="shareResult" style="display: none; margin-top: 12px; padding: 12px; background: var(--background); border-radius: 12px;">
                 <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">${t('Bu linki doktorunuzla paylaşın:', 'Share this link with your doctor:')}</div>
                 <div style="display: flex; gap: 8px;">
                     <input type="text" id="shareLink" readonly style="flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px;">
-                    <button id="btnCopyLink" style="padding: 10px 16px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">📋</button>
+                    <button id="btnCopyLink" style="padding: 10px 16px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">${icon('file', 16)}</button>
                 </div>
             </div>
         </div>
@@ -250,21 +251,21 @@ function generatePDFReport() {
     <title>DiaMate Rapor - ${new Date().toLocaleDateString('tr-TR')}</title>
     <style>
         body { font-family: Arial, sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; }
-        h1 { color: #2E7D32; border-bottom: 3px solid #2E7D32; padding-bottom: 10px; }
+        h1 { color: #0F6E8C; border-bottom: 3px solid #0F6E8C; padding-bottom: 10px; }
         h2 { color: #333; margin-top: 30px; }
         .summary { display: flex; gap: 20px; margin: 20px 0; }
         .stat-box { flex: 1; background: #f5f5f5; padding: 20px; border-radius: 10px; text-align: center; }
-        .stat-value { font-size: 36px; font-weight: bold; color: #2E7D32; }
+        .stat-value { font-size: 36px; font-weight: bold; color: #0F6E8C; }
         .stat-label { font-size: 14px; color: #666; margin-top: 5px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background: #2E7D32; color: white; }
+        th { background: #0F6E8C; color: white; }
         .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; }
         @media print { body { padding: 20px; } }
     </style>
 </head>
 <body>
-    <h1>🩺 DiaMate Diyabet Raporu</h1>
+    <h1>${icon('stethoscope', 16)} DiaMate Diyabet Raporu</h1>
     <p><strong>Dönem:</strong> Son ${selectedDays} gün (${new Date(fromTs).toLocaleDateString('tr-TR')} - ${new Date().toLocaleDateString('tr-TR')})</p>
     
     <div class="summary">
@@ -286,7 +287,7 @@ function generatePDFReport() {
         </div>
     </div>
     
-    <h2>📊 Glukoz Ölçümleri (${glucoseEntries.length} kayıt)</h2>
+    <h2>${icon('chart', 20)} Glukoz Ölçümleri (${glucoseEntries.length} kayıt)</h2>
     ${glucoseEntries.length > 0 ? `
     <table>
         <tr><th>Tarih</th><th>Saat</th><th>Değer</th><th>Bağlam</th></tr>
@@ -302,7 +303,7 @@ function generatePDFReport() {
     ${glucoseEntries.length > 50 ? `<p><em>... ve ${glucoseEntries.length - 50} kayıt daha</em></p>` : ''}
     ` : '<p>Bu dönemde glukoz kaydı yok.</p>'}
     
-    <h2>🍽️ Öğünler (${mealEntries.length} kayıt)</h2>
+    <h2>${icon('meal', 20)} Öğünler (${mealEntries.length} kayıt)</h2>
     ${mealEntries.length > 0 ? `
     <table>
         <tr><th>Tarih</th><th>Saat</th><th>Karbonhidrat</th><th>Detay</th></tr>
@@ -317,7 +318,7 @@ function generatePDFReport() {
     </table>
     ` : '<p>Bu dönemde öğün kaydı yok.</p>'}
     
-    <h2>💉 İnsülin Dozları (${insulinEntries.length} kayıt)</h2>
+    <h2>${icon('syringe', 20)} İnsülin Dozları (${insulinEntries.length} kayıt)</h2>
     ${insulinEntries.length > 0 ? `
     <table>
         <tr><th>Tarih</th><th>Saat</th><th>Doz</th><th>Tip</th></tr>
@@ -334,7 +335,7 @@ function generatePDFReport() {
     
     <div class="footer">
         <p>Bu rapor DiaMate uygulaması tarafından ${new Date().toLocaleString('tr-TR')} tarihinde oluşturulmuştur.</p>
-        <p>⚠️ Bu rapor sadece bilgilendirme amaçlıdır. Tıbbi kararlar için doktorunuza danışın.</p>
+        <p>${icon('warning', 20)} Bu rapor sadece bilgilendirme amaçlıdır. Tıbbi kararlar için doktorunuza danışın.</p>
     </div>
 </body>
 </html>

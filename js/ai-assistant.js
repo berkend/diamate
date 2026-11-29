@@ -105,8 +105,8 @@ export async function generateChatResponse(userMessage) {
     const entitlement = await getEntitlement();
     if (!entitlement.isPro && entitlement.usage?.dailyChatCount >= entitlement.quotas?.chatPerDay) {
         return lang === 'en'
-            ? '⚠️ You\'ve reached your daily chat limit (5/day). Upgrade to PRO for unlimited access! 🚀'
-            : '⚠️ Günlük sohbet limitinize ulaştınız (5/gün). Sınırsız erişim için PRO\'ya yükseltin! 🚀';
+            ? 'You\'ve reached your daily chat limit (5/day). Upgrade to PRO for unlimited access! '
+            : 'Günlük sohbet limitinize ulaştınız (5/gün). Sınırsız erişim için PRO\'ya yükseltin! ';
     }
     
     const memory = getAIMemory();
@@ -152,8 +152,8 @@ export async function generateChatResponse(userMessage) {
         let responseText = data.text;
         if (data.showCalculatorButton) {
             responseText += lang === 'en' 
-                ? '\n\n📱 [Open Dose Calculator](#dose)' 
-                : '\n\n📱 [Doz Hesaplayıcıyı Aç](#dose)';
+                ? '\n\n[Open Dose Calculator](#dose)' 
+                : '\n\n[Doz Hesaplayıcıyı Aç](#dose)';
         }
         
         return responseText;
@@ -173,8 +173,8 @@ export async function generateChatResponse(userMessage) {
 function generateClientSideResponse(userMessage, messages, lang) {
     clearLegacyClientApiKey();
     return lang === 'en'
-        ? '⚠️ The AI assistant is temporarily unavailable. Please check your connection and try again in a moment.'
-        : '⚠️ AI asistanına şu an ulaşılamıyor. Lütfen bağlantınızı kontrol edip birazdan tekrar deneyin.';
+        ? 'The AI assistant is temporarily unavailable. Please check your connection and try again in a moment.'
+        : 'AI asistanına şu an ulaşılamıyor. Lütfen bağlantınızı kontrol edip birazdan tekrar deneyin.';
 }
 
 /**
@@ -196,8 +196,8 @@ export async function analyzePhoto(imageDataUrl) {
         return {
             error: true,
             message: lang === 'en'
-                ? '⚠️ You\'ve reached your daily photo analysis limit (2/day). Upgrade to PRO for unlimited access! 🚀'
-                : '⚠️ Günlük fotoğraf analizi limitinize ulaştınız (2/gün). Sınırsız erişim için PRO\'ya yükseltin! 🚀'
+                ? 'You\'ve reached your daily photo analysis limit (2/day). Upgrade to PRO for unlimited access! '
+                : 'Günlük fotoğraf analizi limitinize ulaştınız (2/gün). Sınırsız erişim için PRO\'ya yükseltin! '
         };
     }
     
@@ -253,8 +253,8 @@ function analyzePhotoClientSide(imageDataUrl, lang) {
     return {
         error: true,
         message: lang === 'en'
-            ? '⚠️ Photo analysis is temporarily unavailable. Please try again in a moment.'
-            : '⚠️ Fotoğraf analizi şu an kullanılamıyor. Lütfen birazdan tekrar deneyin.'
+            ? 'Photo analysis is temporarily unavailable. Please try again in a moment.'
+            : 'Fotoğraf analizi şu an kullanılamıyor. Lütfen birazdan tekrar deneyin.'
     };
 }
 
@@ -275,14 +275,14 @@ function handleAPIError(status, data, lang) {
         
         case 402:
             return lang === 'en'
-                ? '🔒 This feature requires PRO subscription. Upgrade to unlock!'
-                : '🔒 Bu özellik PRO abonelik gerektirir. Yükseltmek için tıklayın!';
+                ? 'This feature requires PRO subscription. Upgrade to unlock!'
+                : 'Bu özellik PRO abonelik gerektirir. Yükseltmek için tıklayın!';
         
         case 429:
             if (code === 'quota_exceeded') {
                 return lang === 'en'
-                    ? '⚠️ You\'ve reached your daily limit. Upgrade to PRO for more!'
-                    : '⚠️ Günlük limitinize ulaştınız. Daha fazlası için PRO\'ya yükseltin!';
+                    ? 'You\'ve reached your daily limit. Upgrade to PRO for more!'
+                    : 'Günlük limitinize ulaştınız. Daha fazlası için PRO\'ya yükseltin!';
             }
             return lang === 'en'
                 ? '⏳ Too many requests. Please wait a moment and try again.'
@@ -292,13 +292,13 @@ function handleAPIError(status, data, lang) {
         case 502:
         case 503:
             return lang === 'en'
-                ? '❌ Server error. Please try again in a moment.'
-                : '❌ Sunucu hatası. Biraz sonra tekrar deneyin.';
+                ? 'Server error. Please try again in a moment.'
+                : 'Sunucu hatası. Biraz sonra tekrar deneyin.';
         
         default:
             return lang === 'en'
-                ? `❌ Error: ${message || 'Something went wrong'}`
-                : `❌ Hata: ${message || 'Bir şeyler yanlış gitti'}`;
+                ? `Error: ${message || 'Something went wrong'}`
+                : `Hata: ${message || 'Bir şeyler yanlış gitti'}`;
     }
 }
 
@@ -415,7 +415,7 @@ export function getSmartSuggestions() {
     if (latestGlucose && latestGlucose.value < 80) {
         suggestions.push({
             type: 'warning',
-            icon: '⚠️',
+            icon: '',
             text: lang === 'en' ? 'Your glucose is getting low' : 'Glukozunuz düşüyor',
             prompt: lang === 'en' ? 'My glucose is low, what should I do?' : 'Glukozum düşük, ne yapmalıyım?'
         });
@@ -425,7 +425,7 @@ export function getSmartSuggestions() {
     if (latestGlucose && latestGlucose.value > 200) {
         suggestions.push({
             type: 'warning',
-            icon: '📈',
+            icon: '',
             text: lang === 'en' ? 'Your glucose is high' : 'Glukozunuz yüksek',
             prompt: lang === 'en' ? 'My glucose is high, how can I bring it down?' : 'Glukozum yüksek, nasıl düşürebilirim?'
         });
@@ -435,7 +435,7 @@ export function getSmartSuggestions() {
     if (suggestions.length === 0) {
         suggestions.push({
             type: 'tip',
-            icon: '💡',
+            icon: '',
             text: lang === 'en' ? 'Ask me anything about diabetes' : 'Diyabet hakkında her şeyi sorabilirsiniz',
             prompt: lang === 'en' ? 'Give me tips for better glucose control' : 'Daha iyi glukoz kontrolü için ipuçları ver'
         });
@@ -467,8 +467,8 @@ export function getPersonalizedGreeting() {
     const greeting = name ? `${timeGreeting}, ${name}!` : `${timeGreeting}!`;
     
     return lang === 'en'
-        ? `${greeting} 👋 I'm your DiaMate AI assistant. I can help you with diabetes management, answer questions, and provide personalized advice based on your data. How can I help you today?`
-        : `${greeting} 👋 Ben DiaMate AI asistanınızım. Diyabet yönetiminde size yardımcı olabilir, sorularınızı yanıtlayabilir ve verilerinize göre kişiselleştirilmiş tavsiyeler sunabilirim. Bugün size nasıl yardımcı olabilirim?`;
+        ? `${greeting} I'm your DiaMate AI assistant. I can help you with diabetes management, answer questions, and provide personalized advice based on your data. How can I help you today?`
+        : `${greeting} Ben DiaMate AI asistanınızım. Diyabet yönetiminde size yardımcı olabilir, sorularınızı yanıtlayabilir ve verilerinize göre kişiselleştirilmiş tavsiyeler sunabilirim. Bugün size nasıl yardımcı olabilirim?`;
 }
 
 // Legacy exports for compatibility (no-ops)

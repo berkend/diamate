@@ -53,9 +53,9 @@ export function getGlucoseStatus(value) {
  */
 export function getStatusColor(status) {
     const colors = {
-        low: '#F44336',
-        high: '#FF9800',
-        normal: '#4CAF50'
+        low: '#B42318',
+        high: '#B54708',
+        normal: '#0F6E8C'
     };
     return colors[status] || colors.normal;
 }

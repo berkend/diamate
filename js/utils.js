@@ -172,37 +172,39 @@ export function createToast(type, message, duration = 3000) {
         document.body.appendChild(toastContainer);
     }
     
+    const svg = (d) => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const colors = {
-        success: { bg: '#E8F5E9', border: '#4CAF50', text: '#2E7D32', icon: '✓' },
-        error: { bg: '#FFEBEE', border: '#F44336', text: '#C62828', icon: '✕' },
-        warning: { bg: '#FFF3E0', border: '#FF9800', text: '#E65100', icon: '⚠' },
-        info: { bg: '#E3F2FD', border: '#2196F3', text: '#1565C0', icon: 'ℹ' }
+        success: { accent: '#7FD1E6', icon: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/>') },
+        error: { accent: '#FDA29B', icon: svg('<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/>') },
+        warning: { accent: '#F7B27A', icon: svg('<path d="M12 3l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/>') },
+        info: { accent: '#A4BCF5', icon: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>') }
     };
     
     const style = colors[type] || colors.info;
     
     const toast = document.createElement('div');
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
     toast.style.cssText = `
-        background: ${style.bg};
-        border: 2px solid ${style.border};
-        border-radius: 12px;
-        padding: 14px 18px;
+        background: #0B1B2B;
+        color: #FFFFFF;
+        border-radius: 14px;
+        padding: 14px 16px;
         display: flex;
         align-items: center;
         gap: 12px;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        animation: slideDown 0.3s ease;
+        box-shadow: 0 12px 32px rgba(11,27,43,0.25);
+        animation: dmToastIn 0.25s ease;
     `;
     
     toast.innerHTML = `
-        <span style="font-size: 18px; color: ${style.border};">${style.icon}</span>
-        <span style="flex: 1; font-size: 14px; font-weight: 600; color: ${style.text};">${message}</span>
+        <span style="color: ${style.accent}; display: flex;">${style.icon}</span>
+        <span style="flex: 1; font-size: 14px; font-weight: 600; line-height: 1.4;">${message}</span>
     `;
     
     toastContainer.appendChild(toast);
     
     setTimeout(() => {
-        toast.style.animation = 'slideUp 0.3s ease';
+        toast.style.animation = 'dmToastOut 0.25s ease forwards';
         setTimeout(() => toast.remove(), 300);
     }, duration);
 }
@@ -210,13 +212,13 @@ export function createToast(type, message, duration = 3000) {
 // Add toast animations
 const style = document.createElement('style');
 style.textContent = `
-    @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-20px); }
+    @keyframes dmToastIn {
+        from { opacity: 0; transform: translateY(-12px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes slideUp {
+    @keyframes dmToastOut {
         from { opacity: 1; transform: translateY(0); }
-        to { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 0; transform: translateY(-12px); }
     }
 `;
 document.head.appendChild(style);
@@ -232,7 +234,7 @@ export function showConfirm(title, message, onConfirm, onCancel) {
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0,0,0,0.5);
+        background: rgba(11,27,43,0.45);
         z-index: 10001;
         display: flex;
         align-items: center;
@@ -241,12 +243,12 @@ export function showConfirm(title, message, onConfirm, onCancel) {
     `;
     
     overlay.innerHTML = `
-        <div style="background: white; border-radius: 20px; padding: 24px; max-width: 340px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
-            <div style="font-size: 18px; font-weight: 700; color: #1A1A2E; margin-bottom: 12px;">${title}</div>
-            <div style="font-size: 14px; color: #6B7280; margin-bottom: 24px; line-height: 1.5;">${message}</div>
-            <div style="display: flex; gap: 12px;">
-                <button id="confirmCancel" style="flex: 1; padding: 14px; border: 2px solid #E5E7EB; background: white; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;">${t('İptal', 'Cancel')}</button>
-                <button id="confirmOk" style="flex: 1; padding: 14px; border: none; background: linear-gradient(135deg, #F44336 0%, #E53935 100%); color: white; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;">${t('Onayla', 'Confirm')}</button>
+        <div role="dialog" aria-modal="true" style="background: var(--surface, #FFFFFF); border-radius: 24px; padding: 24px; max-width: 360px; width: 100%; box-shadow: 0 16px 48px rgba(11,27,43,0.2);">
+            <div style="font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--text-primary, #0B1B2B); margin-bottom: 8px;">${title}</div>
+            <div style="font-size: 14px; color: var(--text-secondary, #5B6B7B); margin-bottom: 20px; line-height: 1.5;">${message}</div>
+            <div style="display: flex; gap: 10px;">
+                <button id="confirmCancel" style="flex: 1; height: 48px; border: 1px solid var(--border-strong, #D5DCE2); background: var(--surface, #FFFFFF); color: var(--text-primary, #0B1B2B); border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;">${t('İptal', 'Cancel')}</button>
+                <button id="confirmOk" style="flex: 1; height: 48px; border: none; background: var(--error, #B42318); color: #FFFFFF; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;">${t('Onayla', 'Confirm')}</button>
             </div>
         </div>
     `;
@@ -289,13 +291,13 @@ export function showInputError(inputId, message) {
     const input = document.getElementById(inputId);
     if (!input) return;
     
-    input.style.borderColor = '#F44336';
+    input.style.borderColor = 'var(--error)';
     
     let errorEl = input.parentElement.querySelector('.input-error');
     if (!errorEl) {
         errorEl = document.createElement('div');
         errorEl.className = 'input-error';
-        errorEl.style.cssText = 'color: #F44336; font-size: 12px; margin-top: 4px; font-weight: 500;';
+        errorEl.style.cssText = 'color: var(--error); font-size: 12px; margin-top: 6px; font-weight: 600;';
         input.parentElement.appendChild(errorEl);
     }
     errorEl.textContent = message;

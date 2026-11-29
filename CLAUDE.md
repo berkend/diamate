@@ -44,6 +44,7 @@ Geliştirici: Berken Doğan (Beslenme ve Diyetetik öğrencisi; tek kişilik eki
 
 ## Kod kuralları
 - Yeni bağımlılık eklemeden önce sor; mümkünse mevcut olanlarla çöz.
+- Arayüz: renk, yazı ve köşe değerleri `index.html` içindeki `:root` / `[data-theme="dark"]` değişkenlerinden gelir (ör. `var(--primary)`, `var(--card-bg)`); sabit hex ve gradyan ekleme. Emoji yerine `js/icons.js` (`icon('drop', 20)`) kullan. Kullanıcı verisini `innerHTML` ile basarken kaçışla (escape).
 - Glikoz verisi normalize formatta tutulur: source, timestamp, value (mg/dL), trend, device, meal context.
 - Her serverless/edge fonksiyon: JWT doğrula → kota kontrol et → işi yap → hata durumunda kullanıcıya genel mesaj, loga ayrıntısız hata.
 - Kullanıcıya görünen metinler Türkçe (ve İngilizce) ve tıbbi açıdan temkinli olsun ("doktorunuza danışın" gibi yönlendirmeler gereken yerde kalsın).

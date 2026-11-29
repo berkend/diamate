@@ -1,17 +1,27 @@
 /**
  * DiaMate Dashboard View
  */
-import { getProfile, getTodayEntries, listEntries, getLatestEntry } from '../store.js';
+import { getTodayEntries, listEntries, getLatestEntry, getProfile } from '../store.js';
 import { SafetyPolicy, getGlucoseStatus, getStatusColor } from '../safety.js';
-import { formatRelativeTime, startOfDay, t } from '../utils.js';
+import { formatRelativeTime, t } from '../utils.js';
 import { navigateTo } from '../router.js';
-import { getSmartSuggestions, getPersonalizedGreeting, hasApiKey } from '../ai-assistant.js';
+import { getSmartSuggestions } from '../ai-assistant.js';
+import { icon, iconBadge } from '../icons.js';
+
+const HOUR = 60 * 60 * 1000;
+
+const STATUS_VAR = { low: 'var(--error)', high: 'var(--warning)', normal: 'var(--primary)' };
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 /**
  * Render dashboard
  */
 export function renderDashboard() {
     renderCurrentGlucose();
+    renderGlucoseChart();
     renderTodayStats();
     renderAICard();
     renderRecentActivity();
@@ -26,96 +36,122 @@ function renderCurrentGlucose() {
     const glucoseEl = document.getElementById('currentGlucose');
     const trendEl = document.getElementById('glucoseTrend');
     const statusEl = document.getElementById('glucoseStatus');
-    
+
     if (!latestGlucose) {
-        if (glucoseEl) glucoseEl.textContent = '--';
-        if (trendEl) {
-            trendEl.innerHTML = `
-                <span style="font-size: 18px;">?</span>
-                <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">${t('Veri yok', 'No data')}</span>
-            `;
-            trendEl.style.background = 'var(--background)';
+        if (glucoseEl) {
+            glucoseEl.textContent = '--';
+            glucoseEl.style.color = 'var(--text-secondary)';
         }
+        if (trendEl) trendEl.innerHTML = '';
         if (statusEl) {
-            statusEl.textContent = t('Henüz glukoz ölçümü yok. İlk ölçümünüzü kaydedin!', 'No glucose readings yet. Record your first measurement!');
-            statusEl.style.background = 'var(--background)';
+            statusEl.textContent = t('Henüz glukoz ölçümü yok. İlk ölçümünü kaydet.', 'No glucose readings yet. Record your first one.');
+            statusEl.style.background = 'var(--muted-bg)';
             statusEl.style.color = 'var(--text-secondary)';
         }
         return;
     }
-    
+
     const value = latestGlucose.value;
     const status = getGlucoseStatus(value);
-    const color = getStatusColor(status);
+    const color = STATUS_VAR[status] || getStatusColor(status);
     const timeSince = formatRelativeTime(latestGlucose.ts);
-    
+
     if (glucoseEl) {
         glucoseEl.textContent = value;
-        glucoseEl.style.color = color;
+        glucoseEl.style.color = status === 'normal' ? 'var(--text-primary)' : color;
     }
-    
-    // Calculate trend from last 2 readings
-    const recentGlucose = listEntries('glucose', { fromTs: Date.now() - 4 * 60 * 60 * 1000 });
-    let trendIcon = '→';
-    let trendText = t('Stabil', 'Stable');
-    
+
+    // Trend from the last 2 readings
+    const recentGlucose = listEntries('glucose', { fromTs: Date.now() - 4 * HOUR });
+    let trendIcon = 'arrowRight';
+    let trendText = t('Sabit', 'Steady');
     if (recentGlucose.length >= 2) {
         const diff = recentGlucose[0].value - recentGlucose[1].value;
         if (diff > 20) {
-            trendIcon = '↑';
+            trendIcon = 'arrowUpRight';
             trendText = t('Yükseliyor', 'Rising');
         } else if (diff < -20) {
-            trendIcon = '↓';
+            trendIcon = 'arrowDownRight';
             trendText = t('Düşüyor', 'Falling');
         }
     }
-    
+
     if (trendEl) {
-        trendEl.innerHTML = `
-            <span style="font-size: 18px;">${trendIcon}</span>
-            <span style="font-size: 13px; font-weight: 700; color: ${color};">${trendText}</span>
-        `;
-        trendEl.style.background = `${color}15`;
+        trendEl.innerHTML = `<span style="color: ${color}; display: flex;">${icon(trendIcon, 18, 2.2)}</span><span>${trendText}</span>`;
     }
-    
+
     if (statusEl) {
-        let statusText = '';
+        let statusText;
         if (status === 'low') {
-            statusText = t('⚠️ Düşük - Hemen karbonhidrat alın!', '⚠️ Low - Take carbs immediately!');
+            statusText = t('Düşük: hemen 15–20 g hızlı karbonhidrat al', 'Low: take 15–20 g fast carbs now');
         } else if (status === 'high') {
-            statusText = t('⚠️ Yüksek - İnsülin dozunuzu kontrol edin', '⚠️ High - Check your insulin dose');
+            statusText = t('Yüksek: Doz Hesaplayıcı ile kontrol et', 'High: check with the Dose Calculator');
         } else {
-            statusText = t('✓ Hedef aralıkta - Harika gidiyorsunuz!', '✓ In target range - Great job!');
+            statusText = t('Hedef aralıkta', 'In target range');
         }
-        statusText += ` • ${timeSince}`;
-        
-        statusEl.textContent = statusText;
-        statusEl.style.background = `${color}15`;
+        statusEl.textContent = `${statusText} · ${timeSince}`;
+        statusEl.style.background = status === 'low' ? 'var(--error-soft)' : status === 'high' ? 'var(--warning-soft)' : 'var(--primary-soft)';
         statusEl.style.color = color;
     }
+}
+
+/**
+ * Render a 12-hour glucose line with the target band
+ */
+function renderGlucoseChart() {
+    const el = document.getElementById('glucoseChart');
+    if (!el) return;
+
+    const now = Date.now();
+    const span = 12 * HOUR;
+    const readings = listEntries('glucose', { fromTs: now - span }).slice().sort((a, b) => a.ts - b.ts);
+    if (readings.length < 2) {
+        el.innerHTML = '';
+        return;
+    }
+
+    const profile = getProfile();
+    const low = profile.targetLow || SafetyPolicy.hypoThreshold;
+    const high = profile.targetHigh || SafetyPolicy.hyperThreshold;
+    const W = 350, H = 76, padY = 6;
+    const minV = Math.min(50, ...readings.map(r => r.value));
+    const maxV = Math.max(250, ...readings.map(r => r.value));
+    const x = ts => ((ts - (now - span)) / span) * W;
+    const y = v => padY + (1 - (v - minV) / (maxV - minV)) * (H - 2 * padY);
+
+    const points = readings.map(r => `${x(r.ts).toFixed(1)},${y(r.value).toFixed(1)}`).join(' ');
+    const last = readings[readings.length - 1];
+    const lastColor = STATUS_VAR[getGlucoseStatus(last.value)];
+    const label = t(`Son 12 saatte ${readings.length} ölçüm`, `${readings.length} readings in the last 12 hours`);
+
+    el.innerHTML = `
+        <svg class="sparkline" role="img" aria-label="${label}" viewBox="0 0 ${W} ${H + 16}" preserveAspectRatio="none">
+            <rect x="0" y="${y(high).toFixed(1)}" width="${W}" height="${(y(low) - y(high)).toFixed(1)}" rx="8" fill="var(--primary-soft)"></rect>
+            <polyline points="${points}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+            <circle cx="${x(last.ts).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="4.5" fill="${lastColor}"></circle>
+            <text x="0" y="${H + 14}" font-size="11" fill="var(--text-secondary)" font-family="Inter, sans-serif">-12 ${t('sa', 'h')}</text>
+            <text x="${W}" y="${H + 14}" font-size="11" fill="var(--text-secondary)" font-family="Inter, sans-serif" text-anchor="end">${t('Şimdi', 'Now')}</text>
+        </svg>
+    `;
 }
 
 /**
  * Render today's stats
  */
 function renderTodayStats() {
-    const todayGlucose = getTodayEntries('glucose');
     const todayMeals = getTodayEntries('meals');
     const todayInsulin = getTodayEntries('insulin');
-    
-    // Total carbs
+
     const totalCarbs = todayMeals.reduce((sum, m) => sum + (m.estimatedCarbs || 0), 0);
     const carbsEl = document.getElementById('todayCarbs');
-    if (carbsEl) carbsEl.textContent = `${totalCarbs}g`;
-    
-    // Total rapid insulin
+    if (carbsEl) carbsEl.textContent = `${totalCarbs} g`;
+
     const totalInsulin = todayInsulin
         .filter(i => i.insulinType === 'rapid')
         .reduce((sum, i) => sum + (i.units || 0), 0);
     const insulinEl = document.getElementById('todayInsulin');
-    if (insulinEl) insulinEl.textContent = `${totalInsulin}u`;
-    
-    // Meal count
+    if (insulinEl) insulinEl.textContent = `${Math.round(totalInsulin * 10) / 10} ${t('ü', 'u')}`;
+
     const mealsEl = document.getElementById('todayMeals');
     if (mealsEl) mealsEl.textContent = todayMeals.length;
 }
@@ -126,162 +162,119 @@ function renderTodayStats() {
 function renderRecentActivity() {
     const container = document.getElementById('recentActivity');
     if (!container) return;
-    
-    // Get recent entries from all types
-    const recentGlucose = listEntries('glucose', { fromTs: Date.now() - 24 * 60 * 60 * 1000 });
-    const recentMeals = listEntries('meals', { fromTs: Date.now() - 24 * 60 * 60 * 1000 });
-    const recentInsulin = listEntries('insulin', { fromTs: Date.now() - 24 * 60 * 60 * 1000 });
-    
-    // Merge and sort
+
+    const since = Date.now() - 24 * HOUR;
     const allEntries = [
-        ...recentGlucose.map(e => ({ ...e, type: 'glucose' })),
-        ...recentMeals.map(e => ({ ...e, type: 'meal' })),
-        ...recentInsulin.map(e => ({ ...e, type: 'insulin' }))
+        ...listEntries('glucose', { fromTs: since }).map(e => ({ ...e, type: 'glucose' })),
+        ...listEntries('meals', { fromTs: since }).map(e => ({ ...e, type: 'meal' })),
+        ...listEntries('insulin', { fromTs: since }).map(e => ({ ...e, type: 'insulin' }))
     ].sort((a, b) => b.ts - a.ts).slice(0, 5);
-    
+
     if (allEntries.length === 0) {
         container.innerHTML = `
-            <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
-                <div style="font-size: 40px; margin-bottom: 12px;">📝</div>
-                <div style="font-weight: 600;">${t('Henüz aktivite yok', 'No activity yet')}</div>
-                <div style="font-size: 13px; margin-top: 6px;">${t('Glukoz, öğün veya insülin kaydı ekleyin', 'Add glucose, meal or insulin record')}</div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 0 28px; text-align: center;">
+                ${iconBadge('plus', { size: 44, iconSize: 22 })}
+                <div style="font-weight: 600;">${t('Henüz kayıt yok', 'No entries yet')}</div>
+                <div class="muted" style="font-size: 13px;">${t('Glukoz, öğün veya insülin ekleyerek başla', 'Start by adding glucose, a meal or insulin')}</div>
             </div>
         `;
         return;
     }
-    
-    let html = '';
-    
-    allEntries.forEach((entry, index) => {
-        const isLast = index === allEntries.length - 1;
-        const borderStyle = isLast ? '' : 'border-bottom: 1px solid var(--border);';
-        
+
+    container.innerHTML = allEntries.map(entry => {
         if (entry.type === 'glucose') {
             const status = getGlucoseStatus(entry.value);
-            const color = getStatusColor(status);
-            const statusText = status === 'low' ? t('Düşük', 'Low') : status === 'high' ? t('Yüksek', 'High') : t('Normal', 'Normal');
-            
-            html += `
-                <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; ${borderStyle}">
-                    <div style="width: 44px; height: 44px; background: ${color}15; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px;">🩸</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; color: var(--text-primary);">${entry.value} mg/dL</div>
-                        <div style="font-size: 12px; color: var(--text-secondary);">${t('Glukoz ölçümü', 'Glucose reading')} • ${formatRelativeTime(entry.ts)}</div>
+            const color = STATUS_VAR[status] || getStatusColor(status);
+            const tone = status === 'low' ? 'error' : status === 'high' ? 'warning' : 'accent';
+            const statusText = status === 'low' ? t('Düşük', 'Low') : status === 'high' ? t('Yüksek', 'High') : t('Aralıkta', 'In range');
+            return `
+                <div class="list-row">
+                    ${iconBadge('drop', { tone })}
+                    <div>
+                        <div class="primary">${escapeHtml(entry.value)} mg/dL</div>
+                        <div class="secondary">${t('Glukoz', 'Glucose')} · ${formatRelativeTime(entry.ts)}</div>
                     </div>
-                    <div style="color: ${color}; font-size: 13px; font-weight: 600;">${statusText}</div>
-                </div>
-            `;
-        } else if (entry.type === 'meal') {
-            html += `
-                <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; ${borderStyle}">
-                    <div style="width: 44px; height: 44px; background: rgba(255,152,0,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px;">🍽️</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; color: var(--text-primary);">${entry.items?.[0]?.name || t('Öğün', 'Meal')}</div>
-                        <div style="font-size: 12px; color: var(--text-secondary);">${entry.estimatedCarbs}g ${t('karb', 'carbs')} • ${formatRelativeTime(entry.ts)}</div>
-                    </div>
-                    <div style="color: var(--accent); font-size: 13px; font-weight: 600;">${entry.estimatedCarbs}g</div>
-                </div>
-            `;
-        } else if (entry.type === 'insulin') {
-            html += `
-                <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; ${borderStyle}">
-                    <div style="width: 44px; height: 44px; background: rgba(33,150,243,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px;">💉</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; color: var(--text-primary);">${entry.insulinType === 'rapid' ? t('Hızlı', 'Rapid') : t('Bazal', 'Basal')} ${t('İnsülin', 'Insulin')}</div>
-                        <div style="font-size: 12px; color: var(--text-secondary);">${entry.units} ${t('ünite', 'units')} • ${formatRelativeTime(entry.ts)}</div>
-                    </div>
-                    <div style="color: var(--info); font-size: 13px; font-weight: 600;">${entry.units}u</div>
-                </div>
-            `;
+                    <span class="trailing" style="color: ${color};">${statusText}</span>
+                </div>`;
         }
-    });
-    
-    container.innerHTML = html;
+        if (entry.type === 'meal') {
+            return `
+                <div class="list-row">
+                    ${iconBadge('meal', { tone: 'warning' })}
+                    <div>
+                        <div class="primary">${escapeHtml(entry.items?.[0]?.name || t('Öğün', 'Meal'))}</div>
+                        <div class="secondary">${escapeHtml(entry.estimatedCarbs)} g ${t('karb.', 'carbs')} · ${formatRelativeTime(entry.ts)}</div>
+                    </div>
+                    <span class="trailing muted">${escapeHtml(entry.estimatedCarbs)} g</span>
+                </div>`;
+        }
+        return `
+            <div class="list-row">
+                ${iconBadge('syringe', { tone: 'info' })}
+                <div>
+                    <div class="primary">${entry.insulinType === 'rapid' ? t('Hızlı insülin', 'Rapid insulin') : t('Bazal insülin', 'Basal insulin')}</div>
+                    <div class="secondary">${escapeHtml(entry.units)} ${t('ünite', 'units')} · ${formatRelativeTime(entry.ts)}</div>
+                </div>
+                <span class="trailing" style="color: var(--info);">${escapeHtml(entry.units)} ${t('ü', 'u')}</span>
+            </div>`;
+    }).join('');
 }
 
 /**
  * Render nudge chips
  */
 function renderNudges() {
-    // Find or create nudge container
-    let nudgeContainer = document.getElementById('nudgeContainer');
-    
-    if (!nudgeContainer) {
-        // Insert after quick actions card
-        const quickActionsCard = document.querySelector('#dashboardScreen .quick-action')?.closest('div[style*="background: white"]');
-        if (quickActionsCard) {
-            nudgeContainer = document.createElement('div');
-            nudgeContainer.id = 'nudgeContainer';
-            nudgeContainer.style.cssText = 'display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;';
-            quickActionsCard.parentNode.insertBefore(nudgeContainer, quickActionsCard.nextSibling);
-        }
-    }
-    
+    const nudgeContainer = document.getElementById('nudgeContainer');
     if (!nudgeContainer) return;
-    
+
     const nudges = [];
     const todayGlucose = getTodayEntries('glucose');
-    
-    // No glucose today
+
     if (todayGlucose.length === 0) {
         nudges.push({
-            icon: '🩸',
+            icon: 'drop',
             text: t('Bugün glukoz ölçümü yok', 'No glucose reading today'),
             action: () => navigateTo('log', 'add-glucose'),
-            color: '#2196F3'
+            color: 'var(--primary)'
         });
     }
-    
-    // High readings today
+
     const highReadings = todayGlucose.filter(g => g.value > SafetyPolicy.hyperThreshold);
     if (highReadings.length >= 3) {
         nudges.push({
-            icon: '⚠️',
+            icon: 'warning',
             text: t(`Bugün ${highReadings.length} yüksek ölçüm`, `${highReadings.length} high readings today`),
             action: () => navigateTo('reports'),
-            color: '#FF9800'
+            color: 'var(--warning)'
         });
     }
-    
-    // Low readings today
+
     const lowReadings = todayGlucose.filter(g => g.value < SafetyPolicy.hypoThreshold);
     if (lowReadings.length > 0) {
         nudges.push({
-            icon: '🚨',
+            icon: 'warning',
             text: t(`Bugün ${lowReadings.length} düşük ölçüm`, `${lowReadings.length} low readings today`),
             action: () => navigateTo('reports'),
-            color: '#F44336'
+            color: 'var(--error)'
         });
     }
-    
+
     if (nudges.length === 0) {
         nudgeContainer.style.display = 'none';
+        nudgeContainer.innerHTML = '';
         return;
     }
-    
+
     nudgeContainer.style.display = 'flex';
     nudgeContainer.innerHTML = nudges.map(n => `
-        <button onclick="this.nudgeAction()" style="
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            background: ${n.color}15;
-            border: 1px solid ${n.color}30;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            color: ${n.color};
-            cursor: pointer;
-        ">
-            <span>${n.icon}</span>
+        <button class="nudge" type="button">
+            <span style="color: ${n.color}; display: flex;">${icon(n.icon, 18)}</span>
             <span>${n.text}</span>
         </button>
     `).join('');
-    
-    // Wire up actions
+
     nudgeContainer.querySelectorAll('button').forEach((btn, i) => {
-        btn.nudgeAction = nudges[i].action;
+        btn.addEventListener('click', nudges[i].action);
     });
 }
 
@@ -296,36 +289,24 @@ export function initDashboard() {
  * Render AI Assistant Card
  */
 function renderAICard() {
-    // Find or create AI card container
-    let aiCard = document.getElementById('aiAssistantCard');
-    
-    if (!aiCard) {
-        // Insert after stats grid
-        const statsGrid = document.querySelector('#dashboardScreen > div:nth-child(2)');
-        if (statsGrid) {
-            aiCard = document.createElement('div');
-            aiCard.id = 'aiAssistantCard';
-            statsGrid.parentNode.insertBefore(aiCard, statsGrid.nextSibling);
-        }
-    }
-    
+    const aiCard = document.getElementById('aiAssistantCard');
     if (!aiCard) return;
-    
+
     const suggestions = getSmartSuggestions();
     const topSuggestion = suggestions[0];
-    
+    const text = topSuggestion
+        ? topSuggestion.text.substring(0, 80) + (topSuggestion.text.length > 80 ? '…' : '')
+        : t('Beslenme ve glukoz paternlerin hakkında soru sor', 'Ask about your food and glucose patterns');
+
     aiCard.innerHTML = `
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 24px; margin-bottom: 16px; color: white; cursor: pointer; box-shadow: 0 4px 20px rgba(102,126,234,0.4);" onclick="window.DiaMate.navigateTo('chat')">
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px;">🤖</div>
-                <div style="flex: 1;">
-                    <div style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">${t('AI Asistanınız', 'Your AI Assistant')}</div>
-                    <div style="font-size: 13px; opacity: 0.9; line-height: 1.4;">
-                        ${topSuggestion ? topSuggestion.text.substring(0, 60) + (topSuggestion.text.length > 60 ? '...' : '') : t('Sohbet etmek için tıklayın', 'Tap to chat')}
-                    </div>
-                </div>
-                <div style="font-size: 24px; opacity: 0.8;">→</div>
-            </div>
-        </div>
+        <button type="button" class="ai-card" id="aiCardButton">
+            ${iconBadge('sparkle', { size: 44, iconSize: 22, tone: 'solid' })}
+            <span style="flex: 1; min-width: 0;">
+                <span class="title" style="display: block;">${t('DiaMate Asistan', 'DiaMate Assistant')}</span>
+                <span class="text" style="display: block;">${escapeHtml(text)}</span>
+            </span>
+            <span class="muted" style="display: flex;">${icon('chevronRight', 20)}</span>
+        </button>
     `;
+    aiCard.querySelector('#aiCardButton').addEventListener('click', () => navigateTo('chat'));
 }

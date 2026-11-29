@@ -6,6 +6,7 @@ import { SafetyPolicy, isHypo } from '../safety.js';
 import { roundToIncrement, createToast, showConfirm, validateNumeric, showInputError, clearAllInputErrors, t } from '../utils.js';
 import { navigateTo } from '../router.js';
 import { renderDashboard } from './dashboard.js';
+import { icon, iconBadge } from '../icons.js';
 
 let calculatedDose = null;
 let acknowledgedMax = false;
@@ -52,47 +53,58 @@ export function renderDoseCalculator() {
     const defaultCarbs = latestMeal && (Date.now() - latestMeal.ts < 30 * 60 * 1000) ? latestMeal.estimatedCarbs : '';
     
     container.innerHTML = `
-        <div style="background: white; padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-                <div style="width: 44px; height: 44px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px;">💉</div>
-                <div style="font-size: 20px; font-weight: 700;">${t('İnsülin Doz Hesaplayıcı', 'Insulin Dose Calculator')}</div>
+        <div class="stack">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                ${iconBadge('calculator', { size: 44, iconSize: 22, tone: 'solid' })}
+                <h1 style="font-size: 22px; font-weight: 800;">${t('Doz Hesaplayıcı', 'Dose Calculator')}</h1>
             </div>
-            
-            <!-- Warning Banner -->
-            <div style="background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%); padding: 14px; border-radius: 14px; margin-bottom: 20px; border: 1px solid rgba(255,152,0,0.3);">
-                <div style="display: flex; align-items: flex-start; gap: 10px;">
-                    <span style="font-size: 20px;">⚠️</span>
-                    <div style="font-size: 12px; color: #BF360C; line-height: 1.4;">
-                        <strong>${t('Önemli:', 'Important:')}</strong> ${t('Bu hesaplama sadece referans amaçlıdır. İnsülin dozlarınız için mutlaka doktorunuza danışın.', 'This calculation is for reference only. Always consult your doctor for insulin doses.')}
+
+            <div class="notice">
+                ${icon('info', 20, 2.2)}
+                <span>${t('Bu bir hesaplama aracıdır ve sağlık ekibinin belirlediği oranlarına göre çalışır. Doz kararını kendi ayarlarına göre değerlendir; emin değilsen doktoruna danış.', 'This is a calculation tool based on the ratios set with your care team. Review the result against your own settings and ask your doctor if unsure.')}</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+                <div class="stat" style="gap: 6px;">
+                    <label class="stat-label" for="doseGlucose">${t('Mevcut glukoz', 'Current glucose')}</label>
+                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                        <input type="number" id="doseGlucose" inputmode="numeric" value="${defaultGlucose}" placeholder="180" class="dose-input">
+                        <span class="stat-label" style="font-weight: 600;">mg/dL</span>
+                    </div>
+                </div>
+                <div class="stat" style="gap: 6px;">
+                    <label class="stat-label" for="doseCarbs">${t('Karbonhidrat', 'Carbs')}</label>
+                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                        <input type="number" id="doseCarbs" inputmode="numeric" value="${defaultCarbs}" placeholder="60" class="dose-input">
+                        <span class="stat-label" style="font-weight: 600;">g</span>
                     </div>
                 </div>
             </div>
-            
-            <div class="input-group" style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">${t('MEVCUT KAN ŞEKERİ (mg/dL)', 'CURRENT BLOOD SUGAR (mg/dL)')}</label>
-                <input type="number" id="doseGlucose" class="input" value="${defaultGlucose}" placeholder="180" style="font-size: 20px; text-align: center; font-weight: 600; padding: 14px;">
-            </div>
-            
-            <div class="input-group" style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">${t('YİYECEĞİNİZ KARBONHİDRAT (g)', 'CARBS YOU WILL EAT (g)')}</label>
-                <input type="number" id="doseCarbs" class="input" value="${defaultCarbs}" placeholder="60" style="font-size: 20px; text-align: center; font-weight: 600; padding: 14px;">
-            </div>
-            
-            <div class="input-group" style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">${t('GLUKOZ TRENDİ', 'GLUCOSE TREND')}</label>
-                <select id="glucoseTrend" class="input" style="padding: 14px;">
-                    <option value="stable">→ ${t('Stabil', 'Stable')}</option>
-                    <option value="rising">↑ ${t('Yükseliyor', 'Rising')}</option>
-                    <option value="falling">↓ ${t('Düşüyor', 'Falling')}</option>
+
+            <div class="card" style="padding: 14px 16px;">
+                <label class="input-label" for="glucoseTrend">${t('Glukoz trendi', 'Glucose trend')}</label>
+                <select id="glucoseTrend" class="input">
+                    <option value="stable">${t('Sabit', 'Steady')}</option>
+                    <option value="rising">${t('Yükseliyor', 'Rising')}</option>
+                    <option value="falling">${t('Düşüyor', 'Falling')}</option>
                 </select>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;">
+                    <span class="pill" style="background: var(--muted-bg); color: var(--text-primary);">ICR 1:${profile.icr || 10}</span>
+                    <span class="pill" style="background: var(--muted-bg); color: var(--text-primary);">ISF 1:${profile.isf || 30}</span>
+                    <span class="pill" style="background: var(--muted-bg); color: var(--text-primary);">${t('Hedef', 'Target')} ${profile.targetLow || 70}–${profile.targetHigh || 140}</span>
+                </div>
             </div>
-            
-            <button id="btnCalculate" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
-                ${t('Dozu Hesapla', 'Calculate Dose')}
-            </button>
-            
+
+            <button id="btnCalculate" class="btn btn-primary" style="margin-top: 0;">${t('Dozu hesapla', 'Calculate dose')}</button>
+
             <div id="doseResult"></div>
         </div>
+
+        <style>
+            .dose-input { width: 4.2ch; min-width: 0; flex: 0 1 auto; border: none; background: transparent; padding: 0; font-family: var(--font-display); font-size: 32px; font-weight: 800; color: var(--text-primary); outline: none; }
+            .dose-input::placeholder { color: var(--border-strong); }
+            .dose-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; }
+        </style>
     `;
     
     wireDoseEvents();
@@ -132,23 +144,23 @@ function calculateDose() {
     // Check for hypoglycemia
     if (isHypo(glucose) && SafetyPolicy.blockWhenBelowHypo) {
         resultContainer.innerHTML = `
-            <div style="margin-top: 20px; background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%); padding: 24px; border-radius: 20px; border: 2px solid #F44336;">
-                <div style="text-align: center;">
-                    <div style="font-size: 48px; margin-bottom: 12px;">🚨</div>
-                    <div style="font-size: 20px; font-weight: 800; color: #C62828; margin-bottom: 12px;">${t('HİPOGLİSEMİ UYARISI', 'HYPOGLYCEMIA WARNING')}</div>
-                    <div style="font-size: 14px; color: #B71C1C; line-height: 1.5; margin-bottom: 16px;">
-                        ${t(`Kan şekeriniz ${glucose} mg/dL ile düşük seviyede.`, `Your blood sugar is low at ${glucose} mg/dL.`)}<br>
-                        <strong>${t('İnsülin uygulamayın!', 'Do NOT take insulin!')}</strong>
-                    </div>
-                    <div style="background: white; padding: 16px; border-radius: 14px; text-align: left;">
-                        <div style="font-weight: 700; color: #C62828; margin-bottom: 10px;">${t('Hemen yapmanız gerekenler:', 'What to do immediately:')}</div>
-                        <div style="font-size: 14px; color: #424242; line-height: 1.6;">
-                            ${t(
-                                '1. 15-20g hızlı karbonhidrat alın (meyve suyu, şeker)<br>2. 15 dakika bekleyin<br>3. Kan şekerinizi tekrar ölçün<br>4. Gerekirse tekrarlayın',
-                                '1. Take 15-20g fast carbs (juice, sugar)<br>2. Wait 15 minutes<br>3. Check blood sugar again<br>4. Repeat if necessary'
-                            )}
-                        </div>
-                    </div>
+            <div role="alert" style="background: var(--error-soft); border: 1px solid var(--error); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px; color: var(--error);">
+                    ${icon('warning', 24, 2.2)}
+                    <span style="font-family: var(--font-display); font-size: 18px; font-weight: 800;">${t('Düşük kan şekeri', 'Low blood sugar')}</span>
+                </div>
+                <div style="font-size: 15px; line-height: 1.5; color: var(--text-primary);">
+                    ${t(`Kan şekerin ${glucose} mg/dL. Bu değerde hesaplama yapılmaz.`, `Your blood sugar is ${glucose} mg/dL. No dose is calculated at this level.`)}
+                    <strong>${t('İnsülin uygulama.', 'Do not take insulin.')}</strong>
+                </div>
+                <div style="background: var(--surface); border-radius: 14px; padding: 14px 16px;">
+                    <div style="font-weight: 700; margin-bottom: 8px;">${t('Hemen yap:', 'Do this now:')}</div>
+                    <ol style="padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--text-primary);">
+                        <li>${t('15–20 g hızlı karbonhidrat al (meyve suyu, şeker)', 'Take 15–20 g fast carbs (juice, sugar)')}</li>
+                        <li>${t('15 dakika bekle', 'Wait 15 minutes')}</li>
+                        <li>${t('Kan şekerini tekrar ölç', 'Check your blood sugar again')}</li>
+                        <li>${t('Gerekirse tekrarla; bilinç bulanıklığında 112\'yi ara', 'Repeat if needed; call emergency services if confused')}</li>
+                    </ol>
                 </div>
             </div>
         `;
@@ -187,65 +199,43 @@ function renderDoseResult(glucose, carbs, mealBolus, correctionBolus, iob, final
     const resultContainer = document.getElementById('doseResult');
     
     let html = `
-        <div style="margin-top: 20px;">
-            <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); padding: 28px; border-radius: 24px; color: white; text-align: center; margin-bottom: 16px;">
-                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">${t('Hesaplanan Doz', 'Calculated Dose')}</div>
-                <div style="font-size: 56px; font-weight: 800;">${finalDose.toFixed(1)}</div>
-                <div style="font-size: 18px; opacity: 0.9;">${t('ünite insülin', 'units insulin')}</div>
+        <div class="stack">
+            <div style="background: #0B1B2B; color: #FFFFFF; border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+                <span style="font-size: 13px; color: #A9B8C6; font-weight: 600;">${t('Hesaplanan bolus', 'Calculated bolus')}</span>
+                <div style="display: flex; align-items: baseline; gap: 8px;">
+                    <span style="font-family: var(--font-display); font-size: 56px; font-weight: 800; letter-spacing: -2px; line-height: 1;">${finalDose.toFixed(1)}</span>
+                    <span style="font-size: 17px; color: #A9B8C6; font-weight: 600;">${t('ünite', 'units')}</span>
+                </div>
+                <div style="border-top: 1px solid #24384B; padding-top: 12px; display: flex; flex-direction: column; gap: 4px; color: #C6D2DC;">
+                    <div class="dose-row"><span>${t('Öğün', 'Meal')} (${carbs} g ÷ ICR)</span><span style="font-weight: 700; color: #FFFFFF;">+${mealBolus.toFixed(1)}</span></div>
+                    <div class="dose-row"><span>${t('Düzeltme', 'Correction')}</span><span style="font-weight: 700; color: #FFFFFF;">+${correctionBolus.toFixed(1)}</span></div>
+                    <div class="dose-row"><span>${t('Aktif insülin (IOB)', 'Insulin on board (IOB)')}</span><span style="font-weight: 700; color: #FFFFFF;">−${iob.toFixed(1)}</span></div>
+                </div>
             </div>
     `;
     
     if (isAboveMax) {
         html += `
-            <div style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); padding: 16px; border-radius: 16px; margin-bottom: 16px; border: 2px solid #FF9800;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <span style="font-size: 24px;">⚠️</span>
-                    <span style="font-weight: 700; color: #E65100;">${t('Maksimum Doz Sınırı', 'Maximum Dose Limit')}</span>
-                </div>
-                <div style="font-size: 13px; color: #BF360C; line-height: 1.4;">
+            <div class="notice" style="flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 700;">${icon('warning', 20, 2.2)}<span>${t('Maksimum doz sınırı', 'Maximum dose limit')}</span></div>
+                <div>
                     ${t(
-                        `Hesaplanan doz (${calculatedDose.toFixed(1)}u) maksimum limitinizi (${maxBolus}u) aşıyor. Güvenlik için ${maxBolus}u olarak sınırlandırıldı.`,
-                        `Calculated dose (${calculatedDose.toFixed(1)}u) exceeds your max limit (${maxBolus}u). Limited to ${maxBolus}u for safety.`
+                        `Hesaplanan doz (${calculatedDose.toFixed(1)} ü) maksimum limitini (${maxBolus} ü) aşıyor. Güvenlik için ${maxBolus} ü ile sınırlandırıldı.`,
+                        `Calculated dose (${calculatedDose.toFixed(1)} u) exceeds your max limit (${maxBolus} u). Limited to ${maxBolus} u for safety.`
                     )}
                 </div>
-                <label style="display: flex; align-items: center; gap: 10px; margin-top: 12px; cursor: pointer;">
-                    <input type="checkbox" id="ackMaxDose" style="width: 20px; height: 20px;">
-                    <span style="font-size: 13px; color: #E65100;">${t('Bu dozu anladım ve onaylıyorum', 'I understand and confirm this dose')}</span>
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px;">
+                    <input type="checkbox" id="ackMaxDose" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                    <span style="font-weight: 600;">${t('Bu dozu anladım ve onaylıyorum', 'I understand and confirm this dose')}</span>
                 </label>
             </div>
         `;
     }
     
     html += `
-            <div style="background: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow);">
-                <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('Hesaplama Detayları', 'Calculation Details')}</div>
-                
-                <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--background); border-radius: 12px; margin-bottom: 8px;">
-                    <span style="color: var(--text-secondary);">${t('Öğün Dozu', 'Meal Dose')} (${carbs}g ÷ ICR)</span>
-                    <span style="font-weight: 700; color: var(--primary);">${mealBolus.toFixed(1)}u</span>
-                </div>
-                
-                <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--background); border-radius: 12px; margin-bottom: 8px;">
-                    <span style="color: var(--text-secondary);">${t('Düzeltme Dozu', 'Correction Dose')}</span>
-                    <span style="font-weight: 700; color: var(--info);">${correctionBolus.toFixed(1)}u</span>
-                </div>
-                
-                <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--background); border-radius: 12px; margin-bottom: 8px;">
-                    <span style="color: var(--text-secondary);">${t('Aktif İnsülin (IOB)', 'Active Insulin (IOB)')}</span>
-                    <span style="font-weight: 700; color: var(--warning);">-${iob.toFixed(1)}u</span>
-                </div>
-                
-                <div style="border-top: 2px solid var(--border); margin-top: 12px; padding-top: 12px;">
-                    <div style="display: flex; justify-content: space-between; padding: 12px; background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border-radius: 12px;">
-                        <span style="font-weight: 700; color: var(--primary);">${t('Toplam', 'Total')}</span>
-                        <span style="font-weight: 800; color: var(--primary);">${finalDose.toFixed(1)}u</span>
-                    </div>
-                </div>
-            </div>
-            
-            <button id="recordDoseBtn" style="width: 100%; margin-top: 16px; padding: 16px; background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
-                <span style="font-size: 20px;">💉</span>
-                <span>${t('Bu Dozu Kaydet', 'Record This Dose')}</span>
+            <button id="recordDoseBtn" class="btn btn-primary" style="margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                ${icon('check', 20, 2.4)}
+                <span>${t('Bu dozu kaydet', 'Record this dose')}</span>
             </button>
         </div>
     `;
@@ -287,10 +277,12 @@ function recordDose(units) {
     
     // Clear result
     document.getElementById('doseResult').innerHTML = `
-        <div style="margin-top: 20px; background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); padding: 24px; border-radius: 20px; text-align: center;">
-            <div style="font-size: 48px; margin-bottom: 12px;">✓</div>
-            <div style="font-size: 18px; font-weight: 700; color: var(--primary);">${t('Doz Kaydedildi!', 'Dose Recorded!')}</div>
-            <div style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">${units.toFixed(1)} ${t('ünite hızlı insülin', 'units rapid insulin')}</div>
+        <div class="card" style="display: flex; align-items: center; gap: 14px;">
+            ${iconBadge('checkCircle', { size: 44, iconSize: 24 })}
+            <div>
+                <div style="font-family: var(--font-display); font-size: 17px; font-weight: 800;">${t('Doz kaydedildi', 'Dose recorded')}</div>
+                <div class="muted" style="font-size: 14px; margin-top: 2px;">${units.toFixed(1)} ${t('ünite hızlı insülin', 'units rapid insulin')}</div>
+            </div>
         </div>
     `;
 }

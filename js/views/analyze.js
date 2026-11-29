@@ -3,6 +3,7 @@
  * Real AI photo analysis via Netlify Functions
  */
 import { addEntry, addFavoriteMeal } from '../store.js';
+import { icon, iconBadge } from '../icons.js';
 import { createToast, t, getLang } from '../utils.js';
 import { navigateTo } from '../router.js';
 import { renderDashboard } from './dashboard.js';
@@ -29,9 +30,9 @@ export function renderAnalyzeView() {
     const lang = getLang();
     
     container.innerHTML = `
-        <div style="background: white; padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                <div style="width: 44px; height: 44px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px;">🤖</div>
+                <div style="width: 44px; height: 44px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px;">${icon('sparkle', 20)}</div>
                 <div style="font-size: 20px; font-weight: 700;">${t('AI Yemek Analizi', 'AI Food Analysis')}</div>
             </div>
             
@@ -40,8 +41,8 @@ export function renderAnalyzeView() {
             </p>
             
             <div id="photoUpload" style="border: 2px dashed var(--border); border-radius: 20px; padding: 40px 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: var(--background);">
-                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                    <span style="font-size: 36px;">📸</span>
+                <div style="width: 80px; height: 80px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <span style="font-size: 36px;">${icon('camera', 32)}</span>
                 </div>
                 <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">${t('Fotoğraf Yükle', 'Upload Photo')}</div>
                 <div style="font-size: 13px; color: var(--text-secondary);">${t('Tıklayın veya sürükleyip bırakın', 'Click or drag and drop')}</div>
@@ -52,10 +53,10 @@ export function renderAnalyzeView() {
             <div id="photoPreview" style="display: none; margin-top: 20px;">
                 <div style="position: relative; border-radius: 20px; overflow: hidden; margin-bottom: 16px;">
                     <img id="previewImage" style="width: 100%; max-height: 250px; object-fit: cover;">
-                    <button id="btnRemovePhoto" style="position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.6); border: none; color: white; font-size: 18px; cursor: pointer;">✕</button>
+                    <button id="btnRemovePhoto" style="position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.6); border: none; color: white; font-size: 18px; cursor: pointer;">${icon('x', 16)}</button>
                 </div>
-                <button id="btnAnalyze" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
-                    <span style="font-size: 20px;">🤖</span>
+                <button id="btnAnalyze" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span style="font-size: 20px;">${icon('sparkle', 18)}</span>
                     <span>${t('AI Analizi Başlat', 'Start AI Analysis')}</span>
                 </button>
             </div>
@@ -250,8 +251,8 @@ async function runAIAnalysis() {
         console.error('Analysis error:', error);
         if (loadingEl) loadingEl.style.display = 'none';
         showError(lang === 'en' 
-            ? '❌ Analysis failed. Please try again.' 
-            : '❌ Analiz başarısız. Tekrar deneyin.');
+            ? 'Analysis failed. Please try again.' 
+            : 'Analiz başarısız. Tekrar deneyin.');
         if (photoPreview) photoPreview.style.display = 'block';
     }
 }
@@ -281,11 +282,11 @@ function renderAnalysisResult() {
         low: lang === 'en' ? 'Low' : 'Düşük'
     };
 
-    const giColors = { low: '#16A34A', medium: '#F59E0B', high: '#EF4444' };
+    const giColors = { low: '#0F6E8C', medium: '#B54708', high: '#B42318' };
     const giLabels = {
-        low: lang === 'en' ? '✅ Low Glycemic Impact' : '✅ Düşük Glisemik Etki',
-        medium: lang === 'en' ? '⚡ Medium Glycemic Impact' : '⚡ Orta Glisemik Etki',
-        high: lang === 'en' ? '⚠️ High Glycemic Impact' : '⚠️ Yüksek Glisemik Etki'
+        low: lang === 'en' ? 'Low Glycemic Impact' : 'Düşük Glisemik Etki',
+        medium: lang === 'en' ? 'Medium Glycemic Impact' : 'Orta Glisemik Etki',
+        high: lang === 'en' ? 'High Glycemic Impact' : 'Yüksek Glisemik Etki'
     };
     const giDescriptions = {
         low: lang === 'en' ? 'Raises blood sugar slowly' : 'Kan şekerinizi yavaş yükseltir',
@@ -297,8 +298,8 @@ function renderAnalysisResult() {
         <div style="margin-top: 20px;">
             <!-- Glycemic Impact Badge -->
             ${glycemicImpact ? `
-            <div style="background: ${giColors[glycemicImpact] || '#6B7280'}15; border: 1px solid ${giColors[glycemicImpact] || '#6B7280'}; padding: 12px; border-radius: 12px; margin-bottom: 16px; text-align: center;">
-                <span style="font-size: 14px; font-weight: 600; color: ${giColors[glycemicImpact] || '#6B7280'};">
+            <div style="background: ${giColors[glycemicImpact] || 'var(--text-secondary)'}15; border: 1px solid ${giColors[glycemicImpact] || 'var(--text-secondary)'}; padding: 12px; border-radius: 12px; margin-bottom: 16px; text-align: center;">
+                <span style="font-size: 14px; font-weight: 600; color: ${giColors[glycemicImpact] || 'var(--text-secondary)'};">
                     ${giLabels[glycemicImpact] || ''} — ${giDescriptions[glycemicImpact] || ''}
                 </span>
             </div>
@@ -308,33 +309,33 @@ function renderAnalysisResult() {
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
                 <div style="background: #FEF3C7; padding: 16px; border-radius: 16px; text-align: center;">
                     <div style="font-size: 24px; font-weight: 800; color: #1F2937;">${totalCalories || 0}</div>
-                    <div style="font-size: 12px; font-weight: 600; color: #6B7280; margin-top: 4px;">${t('Kalori', 'Calories')}</div>
-                    <div style="font-size: 20px; margin-top: 4px;">🔥</div>
+                    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${t('Kalori', 'Calories')}</div>
+                    <div style="font-size: 20px; margin-top: 4px;">${icon('flame', 18)}</div>
                 </div>
                 <div style="background: #DCFCE7; padding: 16px; border-radius: 16px; text-align: center;">
                     <div style="font-size: 24px; font-weight: 800; color: #1F2937;">${estimatedCarbs}g</div>
-                    <div style="font-size: 12px; font-weight: 600; color: #6B7280; margin-top: 4px;">${t('Karbonhidrat', 'Carbs')}</div>
-                    <div style="font-size: 20px; margin-top: 4px;">🍞</div>
+                    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${t('Karbonhidrat', 'Carbs')}</div>
+                    <div style="font-size: 20px; margin-top: 4px;">${icon('bread', 18)}</div>
                 </div>
                 <div style="background: #FEE2E2; padding: 16px; border-radius: 16px; text-align: center;">
                     <div style="font-size: 24px; font-weight: 800; color: #1F2937;">${totalProtein || 0}g</div>
-                    <div style="font-size: 12px; font-weight: 600; color: #6B7280; margin-top: 4px;">${t('Protein', 'Protein')}</div>
-                    <div style="font-size: 20px; margin-top: 4px;">🥩</div>
+                    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${t('Protein', 'Protein')}</div>
+                    <div style="font-size: 20px; margin-top: 4px;">${icon('meal', 18)}</div>
                 </div>
                 <div style="background: #E0E7FF; padding: 16px; border-radius: 16px; text-align: center;">
                     <div style="font-size: 24px; font-weight: 800; color: #1F2937;">${totalFat || 0}g</div>
-                    <div style="font-size: 12px; font-weight: 600; color: #6B7280; margin-top: 4px;">${t('Yağ', 'Fat')}</div>
-                    <div style="font-size: 20px; margin-top: 4px;">🫒</div>
+                    <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${t('Yağ', 'Fat')}</div>
+                    <div style="font-size: 20px; margin-top: 4px;">${icon('leaf', 18)}</div>
                 </div>
             </div>
             ${totalFiber ? `
             <div style="background: #F0FDF4; padding: 10px; border-radius: 10px; text-align: center; margin-bottom: 16px;">
-                <span style="font-size: 14px; font-weight: 600; color: #16A34A;">🌾 ${t('Lif', 'Fiber')}: ${totalFiber}g</span>
+                <span style="font-size: 14px; font-weight: 600; color: #16A34A;">${icon('leaf', 16)} ${t('Lif', 'Fiber')}: ${totalFiber}g</span>
             </div>
             ` : ''}
 
             <!-- Editable Total Carbs -->
-            <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); padding: 20px; border-radius: 20px; color: white; text-align: center; margin-bottom: 16px;">
+            <div style="background: var(--primary); padding: 20px; border-radius: 20px; color: white; text-align: center; margin-bottom: 16px;">
                 <div style="font-size: 13px; opacity: 0.9; margin-bottom: 6px;">${t('Toplam KH (düzenlenebilir)', 'Total Carbs (editable)')}</div>
                 <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <input type="number" id="editTotalCarbs" value="${estimatedCarbs}" style="width: 100px; font-size: 36px; font-weight: 800; text-align: center; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4); border-radius: 12px; color: white; padding: 6px;">
@@ -344,14 +345,14 @@ function renderAnalysisResult() {
             </div>
             
             ${notes ? `
-                <div style="background: #E3F2FD; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; color: #1565C0;">
-                    💡 ${notes}
+                <div style="background: #E3F2FD; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; color: #2457C5;">
+                    ${icon('info', 16)} ${notes}
                 </div>
             ` : ''}
             
-            <div style="background: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow); margin-bottom: 16px;">
+            <div style="background: var(--card-bg); padding: 20px; border-radius: 20px; box-shadow: var(--shadow); margin-bottom: 16px;">
                 <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                    <span>🤖</span> ${t('Tespit Edilen Yemekler', 'Detected Foods')}
+                    <span>${icon('sparkle', 16)}</span> ${t('Tespit Edilen Yemekler', 'Detected Foods')}
                 </div>
     `;
     
@@ -365,10 +366,10 @@ function renderAnalysisResult() {
         const giTextMap = {
             low: lang === 'en' ? 'Low GI' : 'Düşük GI',
             medium: lang === 'en' ? 'Med GI' : 'Orta GI',
-            high: lang === 'en' ? 'High GI ⚠️' : 'Yüksek GI ⚠️'
+            high: lang === 'en' ? 'High GI' : 'Yüksek GI'
         };
         items.forEach((item, index) => {
-            const giTag = item.glycemicIndex ? `<span style="color: ${giColors[item.glycemicIndex] || '#6B7280'}; font-size: 11px; font-weight: 600;"> • ${giTextMap[item.glycemicIndex] || ''}</span>` : '';
+            const giTag = item.glycemicIndex ? `<span style="color: ${giColors[item.glycemicIndex] || 'var(--text-secondary)'}; font-size: 11px; font-weight: 600;"> • ${giTextMap[item.glycemicIndex] || ''}</span>` : '';
             const macroLine = [
                 item.calories ? `${item.calories} kcal` : '',
                 item.protein ? `${item.protein}g P` : '',
@@ -395,20 +396,20 @@ function renderAnalysisResult() {
             </div>
             
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                <button id="saveMealBtn" style="padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;">
-                    💾 ${t('Öğün Kaydet', 'Save Meal')}
+                <button id="saveMealBtn" style="padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;">
+                    ${icon('download', 16)} ${t('Öğün Kaydet', 'Save Meal')}
                 </button>
-                <button id="calcDoseBtn" style="padding: 16px; background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;">
-                    💉 ${t('Doz Hesapla', 'Calculate Dose')}
+                <button id="calcDoseBtn" style="padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;">
+                    ${icon('syringe', 16)} ${t('Doz Hesapla', 'Calculate Dose')}
                 </button>
             </div>
             
-            <button id="addFavoriteBtn" style="width: 100%; margin-top: 12px; padding: 14px; background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; border: none; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;">
-                ⭐ ${t('Favorilere Ekle', 'Add to Favorites')}
+            <button id="addFavoriteBtn" style="width: 100%; margin-top: 12px; padding: 14px; background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong) !important; border: none; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;">
+                ${icon('star', 16)} ${t('Favorilere Ekle', 'Add to Favorites')}
             </button>
             
             <button id="retryAnalysisBtn" style="width: 100%; margin-top: 12px; padding: 12px; background: var(--background); border: 1px solid var(--border); border-radius: 14px; font-size: 14px; cursor: pointer; color: var(--text-secondary);">
-                🔄 ${t('Yeni Fotoğraf', 'New Photo')}
+                ${icon('refresh', 16)} ${t('Yeni Fotoğraf', 'New Photo')}
             </button>
         </div>
     `;

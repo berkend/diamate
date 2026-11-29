@@ -2,6 +2,7 @@
  * DiaMate Log View - Glucose, Meals, Insulin logging
  */
 import { addEntry, updateEntry, deleteEntry, listEntries } from '../store.js';
+import { icon, iconBadge } from '../icons.js';
 import { getGlucoseStatus, getStatusColor } from '../safety.js';
 import { formatRelativeTime, createToast, showConfirm, validateNumeric, showInputError, clearAllInputErrors, t } from '../utils.js';
 import { getCurrentSubroute, navigateTo } from '../router.js';
@@ -46,23 +47,23 @@ function renderLogHub() {
     if (!container) return;
     
     container.innerHTML = `
-        <div style="background: white; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px;">
+        <div style="background: var(--card-bg); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px;">
             <!-- Tabs -->
             <div style="display: flex; border-bottom: 1px solid var(--border);">
                 <button class="log-tab ${currentTab === 'glucose' ? 'active' : ''}" data-tab="glucose" style="flex: 1; padding: 16px; border: none; background: ${currentTab === 'glucose' ? 'var(--primary)' : 'white'}; color: ${currentTab === 'glucose' ? 'white' : 'var(--text-secondary)'}; font-weight: 700; font-size: 14px; cursor: pointer;">
-                    🩸 ${t('Glukoz', 'Glucose')}
+                    ${icon('drop', 16)} ${t('Glukoz', 'Glucose')}
                 </button>
                 <button class="log-tab ${currentTab === 'meals' ? 'active' : ''}" data-tab="meals" style="flex: 1; padding: 16px; border: none; background: ${currentTab === 'meals' ? 'var(--primary)' : 'white'}; color: ${currentTab === 'meals' ? 'white' : 'var(--text-secondary)'}; font-weight: 700; font-size: 14px; cursor: pointer;">
-                    🍽️ ${t('Öğün', 'Meal')}
+                    ${icon('meal', 16)} ${t('Öğün', 'Meal')}
                 </button>
                 <button class="log-tab ${currentTab === 'insulin' ? 'active' : ''}" data-tab="insulin" style="flex: 1; padding: 16px; border: none; background: ${currentTab === 'insulin' ? 'var(--primary)' : 'white'}; color: ${currentTab === 'insulin' ? 'white' : 'var(--text-secondary)'}; font-weight: 700; font-size: 14px; cursor: pointer;">
-                    💉 ${t('İnsülin', 'Insulin')}
+                    ${icon('syringe', 16)} ${t('İnsülin', 'Insulin')}
                 </button>
             </div>
             
             <!-- Add Button -->
             <div style="padding: 16px;">
-                <button id="addEntryBtn" style="width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <button id="addEntryBtn" style="width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <span style="font-size: 20px;">+</span>
                     <span id="addBtnText">${getAddButtonText()}</span>
                 </button>
@@ -70,7 +71,7 @@ function renderLogHub() {
         </div>
         
         <!-- Entry List -->
-        <div style="background: white; border-radius: 24px; box-shadow: var(--shadow); padding: 20px;">
+        <div style="background: var(--card-bg); border-radius: 24px; box-shadow: var(--shadow); padding: 20px;">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${getListTitle()}</div>
             <div id="entryList">${renderEntryList()}</div>
         </div>
@@ -102,9 +103,9 @@ function renderEntryList() {
     
     if (entries.length === 0) {
         const emptyTexts = {
-            glucose: { icon: '🩸', title: t('Glukoz kaydı yok', 'No glucose records'), desc: t('İlk glukoz ölçümünüzü ekleyin', 'Add your first glucose reading') },
-            meals: { icon: '🍽️', title: t('Öğün kaydı yok', 'No meal records'), desc: t('İlk öğününüzü kaydedin', 'Log your first meal') },
-            insulin: { icon: '💉', title: t('İnsülin kaydı yok', 'No insulin records'), desc: t('İlk insülin dozunuzu kaydedin', 'Log your first insulin dose') }
+            glucose: { icon: icon('drop', 24), title: t('Glukoz kaydı yok', 'No glucose records'), desc: t('İlk glukoz ölçümünüzü ekleyin', 'Add your first glucose reading') },
+            meals: { icon: icon('meal', 24), title: t('Öğün kaydı yok', 'No meal records'), desc: t('İlk öğününüzü kaydedin', 'Log your first meal') },
+            insulin: { icon: icon('syringe', 24), title: t('İnsülin kaydı yok', 'No insulin records'), desc: t('İlk insülin dozunuzu kaydedin', 'Log your first insulin dose') }
         };
         const empty = emptyTexts[currentTab];
         return `
@@ -132,29 +133,29 @@ function renderEntryItem(entry) {
                     <div style="font-weight: 600;">${entry.value} mg/dL</div>
                     <div style="font-size: 12px; color: var(--text-secondary);">${getContextLabel(entry.context)} • ${formatRelativeTime(entry.ts)}</div>
                 </div>
-                <button class="delete-btn" data-id="${entry.id}" style="width: 36px; height: 36px; border: none; background: rgba(244,67,54,0.1); border-radius: 10px; color: #F44336; font-size: 16px; cursor: pointer;">✕</button>
+                <button class="delete-btn" data-id="${entry.id}" style="width: 36px; height: 36px; border: none; background: rgba(180,35,24,0.1); border-radius: 10px; color: #B42318; font-size: 16px; cursor: pointer;">${icon('x', 16)}</button>
             </div>
         `;
     } else if (currentTab === 'meals') {
         return `
             <div class="entry-item" data-id="${entry.id}" style="display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--background); border-radius: 14px; margin-bottom: 10px; cursor: pointer;">
-                <div style="width: 50px; height: 50px; background: rgba(255,152,0,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px;">🍽️</div>
+                <div style="width: 50px; height: 50px; background: rgba(181,71,8,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px;">${icon('meal', 22)}</div>
                 <div style="flex: 1;">
                     <div style="font-weight: 600;">${entry.items?.[0]?.name || t('Öğün', 'Meal')}</div>
                     <div style="font-size: 12px; color: var(--text-secondary);">${entry.estimatedCarbs}g ${t('karb', 'carbs')} • ${formatRelativeTime(entry.ts)}</div>
                 </div>
-                <button class="delete-btn" data-id="${entry.id}" style="width: 36px; height: 36px; border: none; background: rgba(244,67,54,0.1); border-radius: 10px; color: #F44336; font-size: 16px; cursor: pointer;">✕</button>
+                <button class="delete-btn" data-id="${entry.id}" style="width: 36px; height: 36px; border: none; background: rgba(180,35,24,0.1); border-radius: 10px; color: #B42318; font-size: 16px; cursor: pointer;">${icon('x', 16)}</button>
             </div>
         `;
     } else {
         return `
             <div class="entry-item" data-id="${entry.id}" style="display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--background); border-radius: 14px; margin-bottom: 10px; cursor: pointer;">
-                <div style="width: 50px; height: 50px; background: rgba(33,150,243,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px;">💉</div>
+                <div style="width: 50px; height: 50px; background: rgba(36,87,197,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px;">${icon('syringe', 22)}</div>
                 <div style="flex: 1;">
                     <div style="font-weight: 600;">${entry.insulinType === 'rapid' ? t('Hızlı', 'Rapid') : t('Bazal', 'Basal')} ${t('İnsülin', 'Insulin')}</div>
                     <div style="font-size: 12px; color: var(--text-secondary);">${entry.units}u • ${formatRelativeTime(entry.ts)}</div>
                 </div>
-                <button class="delete-btn" data-id="${entry.id}" style="width: 36px; height: 36px; border: none; background: rgba(244,67,54,0.1); border-radius: 10px; color: #F44336; font-size: 16px; cursor: pointer;">✕</button>
+                <button class="delete-btn" data-id="${entry.id}" style="width: 36px; height: 36px; border: none; background: rgba(180,35,24,0.1); border-radius: 10px; color: #B42318; font-size: 16px; cursor: pointer;">${icon('x', 16)}</button>
             </div>
         `;
     }
@@ -225,7 +226,7 @@ function renderGlucoseForm(isEdit = false) {
     }
     
     container.innerHTML = `
-        <div style="background: white; padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
                 <button id="backBtn" style="width: 40px; height: 40px; border: none; background: var(--background); border-radius: 12px; font-size: 18px; cursor: pointer;">←</button>
                 <div style="font-size: 20px; font-weight: 700;">${isEdit ? t('Glukoz Düzenle', 'Edit Glucose') : t('Glukoz Ekle', 'Add Glucose')}</div>
@@ -252,7 +253,7 @@ function renderGlucoseForm(isEdit = false) {
                 <input type="text" id="glucoseNote" class="input" value="${entry?.note || ''}" placeholder="${t('Egzersiz sonrası, stresli gün vb.', 'After exercise, stressful day, etc.')}" style="padding: 16px;">
             </div>
             
-            <button id="btnSaveGlucose" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
+            <button id="btnSaveGlucose" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
                 ${isEdit ? t('Güncelle', 'Update') : t('Kaydet', 'Save')}
             </button>
         </div>
@@ -306,7 +307,7 @@ function renderMealForm(isEdit = false) {
     }
     
     container.innerHTML = `
-        <div style="background: white; padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
                 <button id="backBtn" style="width: 40px; height: 40px; border: none; background: var(--background); border-radius: 12px; font-size: 18px; cursor: pointer;">←</button>
                 <div style="font-size: 20px; font-weight: 700;">${isEdit ? t('Öğün Düzenle', 'Edit Meal') : t('Öğün Ekle', 'Add Meal')}</div>
@@ -327,13 +328,13 @@ function renderMealForm(isEdit = false) {
                 <input type="text" id="mealNote" class="input" value="${entry?.note || ''}" placeholder="${t('Restoranda, ev yemeği vb.', 'At restaurant, home cooked, etc.')}" style="padding: 16px;">
             </div>
             
-            <button id="btnSaveMeal" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
+            <button id="btnSaveMeal" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
                 ${isEdit ? t('Güncelle', 'Update') : t('Kaydet', 'Save')}
             </button>
             
             <div style="text-align: center; margin-top: 16px;">
                 <button id="goPhotoBtn" style="background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; font-size: 14px;">
-                    📸 ${t('Fotoğraf ile analiz et', 'Analyze with photo')}
+                    ${icon('camera', 16)} ${t('Fotoğraf ile analiz et', 'Analyze with photo')}
                 </button>
             </div>
         </div>
@@ -395,7 +396,7 @@ function renderInsulinForm(isEdit = false) {
     }
     
     container.innerHTML = `
-        <div style="background: white; padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; box-shadow: var(--shadow);">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
                 <button id="backBtn" style="width: 40px; height: 40px; border: none; background: var(--background); border-radius: 12px; font-size: 18px; cursor: pointer;">←</button>
                 <div style="font-size: 20px; font-weight: 700;">${isEdit ? t('İnsülin Düzenle', 'Edit Insulin') : t('İnsülin Ekle', 'Add Insulin')}</div>
@@ -429,7 +430,7 @@ function renderInsulinForm(isEdit = false) {
                 <input type="text" id="insulinNote" class="input" value="${entry?.note || ''}" placeholder="${t('Ek bilgi...', 'Additional info...')}" style="padding: 16px;">
             </div>
             
-            <button id="btnSaveInsulin" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
+            <button id="btnSaveInsulin" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
                 ${isEdit ? t('Güncelle', 'Update') : t('Kaydet', 'Save')}
             </button>
         </div>

@@ -2,6 +2,7 @@
  * DiaMate Profile View
  */
 import { getProfile, setProfile, resetDB, isSetupComplete, getReminders, addReminder, toggleReminder, deleteReminder, getFavoriteMeals, deleteFavoriteMeal } from '../store.js';
+import { icon, iconBadge } from '../icons.js';
 import { createToast, showConfirm, t, getLang } from '../utils.js';
 import { navigateTo } from '../router.js';
 import { signOut, getCurrentUser, saveProfileToCloud } from '../supabase.js';
@@ -36,77 +37,68 @@ export async function renderProfileView() {
         'Other': t('Diğer', 'Other')
     };
     
-    const genderIcon = profile.gender === 'male' ? '👨' : profile.gender === 'female' ? '👩' : '👤';
+    const genderIcon = profile.gender === 'male' ? icon('user', 24) : profile.gender === 'female' ? icon('user', 24) : icon('user', 24);
     const bmi = profile.height && profile.weight ? 
         (profile.weight / Math.pow(profile.height / 100, 2)).toFixed(1) : '--';
     
     container.innerHTML = `
         <!-- Profile Header -->
-        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); padding: 30px 24px; border-radius: 24px; margin-bottom: 16px; text-align: center; color: white;">
-            <div style="width: 90px; height: 90px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; margin: 0 auto 16px; border: 3px solid rgba(255,255,255,0.3);">${genderIcon}</div>
-            <div style="font-size: 24px; font-weight: 800;">${profile.name || t('Kullanıcı', 'User')}</div>
-            <div style="font-size: 14px; opacity: 0.9; margin-top: 6px;">${diabetesLabels[profile.diabetesType] || t('Diyabet', 'Diabetes')}</div>
-            ${user ? `<div style="font-size: 12px; opacity: 0.7; margin-top: 8px;">📧 ${user.email}</div>` : ''}
+        <div class="card" style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
+            <div style="width: 64px; height: 64px; border-radius: 32px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 22px; font-weight: 800; flex-shrink: 0;">${escapeText((profile.name || '').split(' ').filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase()) || icon('user', 28)}</div>
+            <div style="min-width: 0;">
+                <h1 style="font-size: 22px; font-weight: 800;">${escapeText(profile.name) || t('Kullanıcı', 'User')}</h1>
+                <div class="muted" style="font-size: 14px; margin-top: 2px;">${diabetesLabels[profile.diabetesType] || t('Diyabet', 'Diabetes')}</div>
+                ${user && user.email ? `<div class="muted" style="font-size: 13px; margin-top: 4px; display: flex; align-items: center; gap: 6px;">${icon('mail', 16)}<span style="overflow: hidden; text-overflow: ellipsis;">${escapeText(user.email)}</span></div>` : ''}
+            </div>
         </div>
-        
-        <!-- Account Status Card -->
-        ${user ? `
-        <div style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); padding: 16px; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(76,175,80,0.3);">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 24px;">☁️</span>
-                <div style="flex: 1;">
-                    <div style="font-weight: 700; color: #2E7D32; margin-bottom: 4px;">${t('Bulut Senkronizasyonu Aktif', 'Cloud Sync Active')}</div>
-                    <div style="font-size: 13px; color: #388E3C; line-height: 1.4;">${t('Verileriniz güvenle yedekleniyor', 'Your data is being backed up securely')}</div>
-                </div>
+
+        <!-- Account Status -->
+        ${user && !user.isGuest ? `
+        <div class="card" style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px 16px;">
+            ${iconBadge('cloud', { size: 40, iconSize: 20 })}
+            <div style="flex: 1;">
+                <div style="font-weight: 700;">${t('Bulut yedekleme açık', 'Cloud backup on')}</div>
+                <div class="muted" style="font-size: 13px; margin-top: 2px;">${t('Verilerin hesabına yedekleniyor', 'Your data is backed up to your account')}</div>
             </div>
         </div>
         ` : `
-        <div style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); padding: 16px; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(255,152,0,0.3);">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 24px;">⚠️</span>
-                <div style="flex: 1;">
-                    <div style="font-weight: 700; color: #E65100; margin-bottom: 4px;">${t('Giriş Yapılmadı', 'Not Signed In')}</div>
-                    <div style="font-size: 13px; color: #F57C00; line-height: 1.4;">${t('Verilerinizi yedeklemek için giriş yapın', 'Sign in to backup your data')}</div>
-                </div>
-            </div>
+        <div class="notice" style="margin-bottom: 12px;">
+            ${icon('info', 20, 2.2)}
+            <span><strong>${t('Misafir modu.', 'Guest mode.')}</strong> ${t('Veriler sadece bu cihazda. Yedeklemek ve AI asistanı kullanmak için giriş yap.', 'Data stays on this device. Sign in to back it up and use the AI assistant.')}</span>
         </div>
         `}
-        
-        <!-- Subscription Card -->
+
+        <!-- Subscription -->
         ${isPro ? `
-        <div style="background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%); padding: 16px; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(255,215,0,0.3);">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 24px;">👑</span>
-                <div style="flex: 1;">
-                    <div style="font-weight: 700; color: #3E2723; margin-bottom: 4px;">DiaMate PRO</div>
-                    <div style="font-size: 13px; color: #4E342E; line-height: 1.4;">${t('Tüm özellikler aktif', 'All features active')}</div>
-                </div>
+        <div class="card" style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px 16px;">
+            ${iconBadge('star', { size: 40, iconSize: 20, tone: 'solid' })}
+            <div style="flex: 1;">
+                <div style="font-weight: 700;">DiaMate PRO</div>
+                <div class="muted" style="font-size: 13px; margin-top: 2px;">${t('Tüm özellikler aktif', 'All features active')}</div>
             </div>
         </div>
         ` : `
-        <div style="background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%); padding: 20px; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(156,39,176,0.2);">
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                <span style="font-size: 24px;">🚀</span>
+        <div class="card" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                ${iconBadge('star', { size: 40, iconSize: 20, tone: 'solid' })}
                 <div style="flex: 1;">
-                    <div style="font-weight: 700; color: #4A148C; margin-bottom: 4px;">DiaMate PRO${t('\'ya Yükselt', ' Upgrade')}</div>
-                    <div style="font-size: 12px; color: #6A1B9A; line-height: 1.4;">${t('Sınırsız AI sohbet ve fotoğraf analizi', 'Unlimited AI chat and photo analysis')}</div>
+                    <div style="font-family: var(--font-display); font-weight: 800; font-size: 16px;">DiaMate PRO</div>
+                    <div class="muted" style="font-size: 13px; margin-top: 2px;">${t('Sınırsız AI sohbet ve fotoğraf analizi', 'Unlimited AI chat and photo analysis')}</div>
                 </div>
             </div>
-            <div style="font-size: 12px; color: #7B1FA2; margin-bottom: 12px; line-height: 1.6;">
-                ✅ ${t('Sınırsız AI sohbet', 'Unlimited AI chat')}<br>
-                ✅ ${t('Sınırsız fotoğraf analizi', 'Unlimited photo analysis')}<br>
-                ✅ ${t('PDF rapor indirme', 'PDF report download')}<br>
-                ✅ ${t('Doktor paylaşım linki', 'Doctor share link')}<br>
-                ✅ ${t('Bulut senkronizasyonu', 'Cloud sync')}
-            </div>
-            <button id="btnUpgradePro" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%); color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(156,39,176,0.3);">
-                📱 ${t('Mobil Uygulamadan PRO\'ya Yükselt', 'Upgrade to PRO via Mobile App')}
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px;">
+                <li style="display: flex; align-items: center; gap: 8px;"><span style="color: var(--primary); display: flex;">${icon('check', 18, 2.4)}</span>${t('Sınırsız AI sohbet', 'Unlimited AI chat')}</li>
+                <li style="display: flex; align-items: center; gap: 8px;"><span style="color: var(--primary); display: flex;">${icon('check', 18, 2.4)}</span>${t('Sınırsız fotoğraf analizi', 'Unlimited photo analysis')}</li>
+                <li style="display: flex; align-items: center; gap: 8px;"><span style="color: var(--primary); display: flex;">${icon('check', 18, 2.4)}</span>${t('PDF rapor ve doktor paylaşım linki', 'PDF reports and doctor share link')}</li>
+            </ul>
+            <button id="btnUpgradePro" class="btn btn-primary" style="margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                ${icon('phone', 18)}<span>${t('Mobil uygulamadan yükselt', 'Upgrade in the mobile app')}</span>
             </button>
         </div>
         `}
         
         <!-- Personal Info Card -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('Kişisel Bilgiler', 'Personal Information')}</div>
             
             <div class="profile-row" style="display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border);">
@@ -132,7 +124,7 @@ export async function renderProfileView() {
         </div>
         
         <!-- Diabetes Settings Card -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('Diyabet Ayarları', 'Diabetes Settings')}</div>
             
             <div class="profile-row" style="display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border);">
@@ -158,13 +150,13 @@ export async function renderProfileView() {
         </div>
         
         <!-- Edit Profile Button -->
-        <button id="btnEditProfile" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
-            <span style="font-size: 18px;">✏️</span>
+        <button id="btnEditProfile" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+            <span style="font-size: 18px;">${icon('edit', 16)}</span>
             <span>${t('Profili Düzenle', 'Edit Profile')}</span>
         </button>
         
         <!-- Reminders Card -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">${t('Hatırlatıcılar', 'Reminders')}</div>
                 <button id="btnAddReminder" style="padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;">+ ${t('Ekle', 'Add')}</button>
@@ -173,20 +165,20 @@ export async function renderProfileView() {
         </div>
         
         <!-- Favorite Meals Card -->
-        <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
             <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">${t('Favori Yemekler', 'Favorite Meals')}</div>
             ${renderFavoriteMeals()}
         </div>
         
         ${user ? `
         <!-- Sign Out Button -->
-        <button id="btnSignOut" style="width: 100%; padding: 16px; background: rgba(255,152,0,0.1); color: #E65100; border: 2px solid rgba(255,152,0,0.3); border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 12px;">
+        <button id="btnSignOut" style="width: 100%; padding: 16px; background: rgba(181,71,8,0.1); color: #B54708; border: 2px solid rgba(181,71,8,0.3); border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 12px;">
             ${t('Çıkış Yap', 'Sign Out')}
         </button>
         ` : ''}
         
         <!-- Reset Button -->
-        <button id="btnReset" style="width: 100%; padding: 16px; background: rgba(244,67,54,0.1); color: var(--error); border: 2px solid rgba(244,67,54,0.3); border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
+        <button id="btnReset" style="width: 100%; padding: 16px; background: rgba(180,35,24,0.1); color: var(--error); border: 2px solid rgba(180,35,24,0.3); border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
             ${t('Tüm Verileri Sil ve Sıfırla', 'Delete All Data and Reset')}
         </button>
     `;
@@ -287,10 +279,10 @@ function showEditProfileModal() {
     `;
     
     overlay.innerHTML = `
-        <div style="background: white; border-radius: 24px; padding: 24px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+        <div style="background: var(--card-bg); border-radius: 24px; padding: 24px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <div style="font-size: 20px; font-weight: 700;">${t('Profili Düzenle', 'Edit Profile')}</div>
-                <button id="closeEditModal" style="width: 36px; height: 36px; border: none; background: var(--background); border-radius: 10px; font-size: 18px; cursor: pointer;">✕</button>
+                <button id="closeEditModal" style="width: 36px; height: 36px; border: none; background: var(--background); border-radius: 10px; font-size: 18px; cursor: pointer;">${icon('x', 16)}</button>
             </div>
             
             <div class="input-group" style="margin-bottom: 16px;">
@@ -355,7 +347,7 @@ function showEditProfileModal() {
                 </div>
             </div>
             
-            <button id="saveProfileBtn" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
+            <button id="saveProfileBtn" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
                 ${t('Kaydet', 'Save')}
             </button>
         </div>
@@ -414,22 +406,22 @@ function renderReminders() {
     if (reminders.length === 0) {
         return `
             <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
-                <div style="font-size: 32px; margin-bottom: 8px;">⏰</div>
+                <div style="font-size: 32px; margin-bottom: 8px;">${icon('clock', 29)}</div>
                 <div>${t('Henüz hatırlatıcı yok', 'No reminders yet')}</div>
             </div>
         `;
     }
     
     const typeIcons = {
-        'glucose': '🩸',
-        'insulin': '💉',
-        'meal': '🍽️',
-        'custom': '📝'
+        'glucose': icon('drop', 24),
+        'insulin': icon('syringe', 24),
+        'meal': icon('meal', 24),
+        'custom': icon('edit', 24)
     };
     
     return reminders.map(r => `
         <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--background); border-radius: 12px; margin-bottom: 8px;">
-            <span style="font-size: 24px;">${typeIcons[r.type] || '⏰'}</span>
+            <span style="font-size: 24px;">${typeIcons[r.type] || icon('clock', 24)}</span>
             <div style="flex: 1;">
                 <div style="font-weight: 600; color: var(--text-primary);">${r.title}</div>
                 <div style="font-size: 12px; color: var(--text-secondary);">${r.time}</div>
@@ -437,7 +429,7 @@ function renderReminders() {
             <button class="reminder-toggle" data-id="${r.id}" style="padding: 6px 12px; background: ${r.enabled ? 'var(--success)' : 'var(--border)'}; color: ${r.enabled ? 'white' : 'var(--text-secondary)'}; border: none; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;">
                 ${r.enabled ? 'ON' : 'OFF'}
             </button>
-            <button class="reminder-delete" data-id="${r.id}" style="padding: 6px 10px; background: rgba(244,67,54,0.1); color: var(--error); border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">🗑️</button>
+            <button class="reminder-delete" data-id="${r.id}" style="padding: 6px 10px; background: rgba(180,35,24,0.1); color: var(--error); border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">${icon('trash', 16)}</button>
         </div>
     `).join('');
 }
@@ -451,7 +443,7 @@ function renderFavoriteMeals() {
     if (meals.length === 0) {
         return `
             <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
-                <div style="font-size: 32px; margin-bottom: 8px;">⭐</div>
+                <div style="font-size: 32px; margin-bottom: 8px;">${icon('star', 29)}</div>
                 <div>${t('Henüz favori yemek yok', 'No favorite meals yet')}</div>
                 <div style="font-size: 12px; margin-top: 4px;">${t('Yemek analizi yaptığınızda favorilere ekleyebilirsiniz', 'You can add favorites when analyzing meals')}</div>
             </div>
@@ -460,12 +452,12 @@ function renderFavoriteMeals() {
     
     return meals.map(m => `
         <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--background); border-radius: 12px; margin-bottom: 8px;">
-            <span style="font-size: 24px;">🍽️</span>
+            <span style="font-size: 24px;">${icon('meal', 22)}</span>
             <div style="flex: 1;">
                 <div style="font-weight: 600; color: var(--text-primary);">${m.name}</div>
                 <div style="font-size: 12px; color: var(--text-secondary);">${m.totalCarbs}g karb • ${m.usageCount || 0}x kullanıldı</div>
             </div>
-            <button class="fav-meal-delete" data-id="${m.id}" style="padding: 6px 10px; background: rgba(244,67,54,0.1); color: var(--error); border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">🗑️</button>
+            <button class="fav-meal-delete" data-id="${m.id}" style="padding: 6px 10px; background: rgba(180,35,24,0.1); color: var(--error); border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">${icon('trash', 16)}</button>
         </div>
     `).join('');
 }
@@ -491,19 +483,19 @@ function showAddReminderModal() {
     `;
     
     overlay.innerHTML = `
-        <div style="background: white; border-radius: 24px; padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+        <div style="background: var(--card-bg); border-radius: 24px; padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <div style="font-size: 20px; font-weight: 700;">${t('Hatırlatıcı Ekle', 'Add Reminder')}</div>
-                <button id="closeReminderModal" style="width: 36px; height: 36px; border: none; background: var(--background); border-radius: 10px; font-size: 18px; cursor: pointer;">✕</button>
+                <button id="closeReminderModal" style="width: 36px; height: 36px; border: none; background: var(--background); border-radius: 10px; font-size: 18px; cursor: pointer;">${icon('x', 16)}</button>
             </div>
             
             <div class="input-group" style="margin-bottom: 16px;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">${t('TİP', 'TYPE')}</label>
                 <select id="reminderType" class="input" style="padding: 14px;">
-                    <option value="glucose">🩸 ${t('Glukoz Ölçümü', 'Glucose Check')}</option>
-                    <option value="insulin">💉 ${t('İnsülin', 'Insulin')}</option>
-                    <option value="meal">🍽️ ${t('Öğün', 'Meal')}</option>
-                    <option value="custom">📝 ${t('Özel', 'Custom')}</option>
+                    <option value="glucose">${icon('drop', 16)} ${t('Glukoz Ölçümü', 'Glucose Check')}</option>
+                    <option value="insulin">${icon('syringe', 20)} ${t('İnsülin', 'Insulin')}</option>
+                    <option value="meal">${icon('meal', 20)} ${t('Öğün', 'Meal')}</option>
+                    <option value="custom">${icon('edit', 20)} ${t('Özel', 'Custom')}</option>
                 </select>
             </div>
             
@@ -517,7 +509,7 @@ function showAddReminderModal() {
                 <input type="time" id="reminderTime" class="input" value="08:00" style="padding: 14px;">
             </div>
             
-            <button id="saveReminderBtn" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
+            <button id="saveReminderBtn" style="width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;">
                 ${t('Kaydet', 'Save')}
             </button>
         </div>
@@ -557,4 +549,8 @@ function showAddReminderModal() {
         // Note: Web notifications would need to be implemented with Service Worker
         // For now, reminders are stored but notifications are not sent
     };
+}
+
+function escapeText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

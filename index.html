@@ -2,419 +2,354 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#2E7D32">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F4F6F8">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="DiaMate">
     <meta name="description" content="DiaMate Pro - Akıllı Diyabet Asistanınız. AI destekli glukoz takibi ve yemek analizi.">
     <meta name="google-site-verification" content="k9mAE4aXRQv0qTvhWCNC_qf19IE16dnrl_ZqdwLJRSc" />
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <title>DiaMate Pro - Smart Diabetes Assistant</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
         :root {
-            --primary: #2E7D32;
-            --primary-light: #4CAF50;
-            --primary-dark: #1B5E20;
-            --secondary: #00BCD4;
-            --accent: #FF6B35;
-            --success: #4CAF50;
-            --warning: #FF9800;
-            --error: #F44336;
-            --info: #2196F3;
+            /* Brand */
+            --primary: #0F6E8C;
+            --primary-light: #0F6E8C;
+            --primary-dark: #0A4F65;
+            --primary-soft: #E3F1F5;
+            --secondary: #2457C5;
+            --accent: #B54708;
+            /* Status */
+            --success: #0F6E8C;
+            --warning: #B54708;
+            --error: #B42318;
+            --info: #2457C5;
+            --warning-soft: #FFF6EB;
+            --warning-border: #F3D9B5;
+            --warning-text: #5C3606;
+            --error-soft: #FDECEA;
+            /* Surfaces */
             --surface: #FFFFFF;
-            --background: #F5F7FA;
-            --text-primary: #1A1A2E;
-            --text-secondary: #6B7280;
-            --border: #E5E7EB;
-            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --background: #F4F6F8;
             --card-bg: #FFFFFF;
-            --input-bg: #F5F7FA;
+            --input-bg: #F4F6F8;
+            --muted-bg: #EEF1F4;
+            /* Text */
+            --text-primary: #0B1B2B;
+            --text-secondary: #5B6B7B;
+            --border: #E3E8ED;
+            --border-strong: #D5DCE2;
+            /* Shape */
+            --shadow: 0 1px 2px rgba(11,27,43,0.06);
+            --shadow-raised: 0 8px 24px rgba(11,27,43,0.08);
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 12px;
+            --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
         }
-        
-        /* Dark Mode */
+
         [data-theme="dark"] {
-            --primary: #4CAF50;
-            --primary-light: #66BB6A;
-            --primary-dark: #2E7D32;
-            --surface: #1E1E1E;
-            --background: #121212;
-            --text-primary: #FFFFFF;
-            --text-secondary: #B0B0B0;
-            --border: #333333;
-            --shadow: 0 4px 20px rgba(0,0,0,0.4);
-            --card-bg: #1E1E1E;
-            --input-bg: #2A2A2A;
+            --primary: #4FB3CF;
+            --primary-light: #4FB3CF;
+            --primary-dark: #8FD3E6;
+            --primary-soft: #12313B;
+            --success: #4FB3CF;
+            --warning: #F5A04A;
+            --error: #F97066;
+            --info: #7AA2F7;
+            --accent: #F5A04A;
+            --warning-soft: #2E2214;
+            --warning-border: #5A4021;
+            --warning-text: #F7D7AE;
+            --error-soft: #3A1A18;
+            --surface: #161E26;
+            --background: #0D1318;
+            --card-bg: #161E26;
+            --input-bg: #1E2831;
+            --muted-bg: #1E2831;
+            --text-primary: #EEF2F5;
+            --text-secondary: #9AA8B5;
+            --border: #26323C;
+            --border-strong: #33424E;
+            --shadow: 0 1px 2px rgba(0,0,0,0.4);
+            --shadow-raised: 0 8px 24px rgba(0,0,0,0.4);
         }
-        
-        [data-theme="dark"] .app {
-            background: var(--background);
-        }
-        
-        [data-theme="dark"] .lang-switch {
-            background: rgba(30,30,30,0.98);
-        }
-        
-        [data-theme="dark"] .input {
-            background: var(--input-bg);
-            border-color: var(--border);
-            color: var(--text-primary);
-        }
-        
-        [data-theme="dark"] .setup-card,
-        [data-theme="dark"] .health-card {
-            background: var(--card-bg);
-        }
-        
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Color Emoji', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: var(--background);
+            color: var(--text-primary);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
-        
+        button, input, select, textarea { font-family: inherit; }
+        h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.3px; }
+
         .app {
             width: 100%;
             max-width: 480px;
             margin: 0 auto;
             min-height: 100vh;
-            background: white;
-            box-shadow: 0 0 60px rgba(0,0,0,0.1);
+            background: var(--background);
             position: relative;
             overflow-x: hidden;
         }
-        
+        @media (min-width: 520px) {
+            body { background: #E6EAEE; }
+            [data-theme="dark"] body { background: #070B0E; }
+            .app { box-shadow: 0 0 0 1px var(--border); }
+        }
+
         .screen { display: none; }
-        .screen.active { display: block; animation: fadeIn 0.3s ease; }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-        
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .screen.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .screen.active, .step-content.active { animation: none; } }
 
-        /* Language & Theme Switcher */
-        .top-controls {
-            position: fixed;
-            top: 12px;
-            right: 12px;
-            z-index: 9999;
-            display: flex;
-            gap: 8px;
-        }
-        
-        .lang-switch, .theme-switch {
-            display: flex;
-            gap: 4px;
-            background: rgba(255,255,255,0.98);
-            padding: 4px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-            backdrop-filter: blur(10px);
-        }
-        
-        [data-theme="dark"] .lang-switch,
-        [data-theme="dark"] .theme-switch {
-            background: rgba(30,30,30,0.98);
-        }
-        
-        .theme-btn {
-            padding: 8px 12px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: transparent;
-        }
-        
-        .theme-btn.active {
-            background: var(--primary);
-            box-shadow: 0 2px 8px rgba(46,125,50,0.3);
-        }
-        
-        .lang-btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: transparent;
-            color: var(--text-secondary);
-        }
-        
-        .lang-btn.active {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 2px 8px rgba(46,125,50,0.3);
-        }
+        :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
-        /* Login Screen */
-        .login-screen {
-            background: linear-gradient(145deg, #1B5E20 0%, #2E7D32 50%, #43A047 100%);
-            color: white;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 24px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .login-screen::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
-            animation: pulse 8s ease-in-out infinite;
-        }
-        
-        .login-content {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 360px;
-        }
-        
-        .logo-icon {
-            width: 90px;
-            height: 90px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 48px;
-            margin: 0 auto 20px;
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255,255,255,0.3);
-        }
-        
-        .logo { font-size: 42px; font-weight: 800; margin-bottom: 8px; letter-spacing: -1px; }
-        .tagline { font-size: 17px; opacity: 0.95; margin-bottom: 8px; font-weight: 500; }
-        .version { font-size: 13px; opacity: 0.7; margin-bottom: 35px; font-weight: 500; }
-        
-        .features-box {
-            background: rgba(255,255,255,0.12);
-            padding: 24px;
-            border-radius: 20px;
-            margin-bottom: 30px;
-            text-align: left;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-        
-        .features-title {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 16px;
-            opacity: 0.9;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .feature-item {
-            padding: 10px 0;
-            font-size: 15px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 500;
-        }
-        
-        .feature-icon {
-            width: 32px;
-            height: 32px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-        
-        .btn-start {
-            background: white;
-            color: var(--primary);
-            padding: 18px 60px;
-            border: none;
-            border-radius: 16px;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
-            width: 100%;
-        }
-
-        /* Setup Screen */
-        .setup-screen {
-            min-height: 100vh;
-            background: var(--background);
+        /* ---------- Shared components ---------- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
             padding: 20px;
-            padding-top: 70px;
+            box-shadow: var(--shadow);
         }
-        
-        .setup-header { text-align: center; margin-bottom: 24px; }
-        .setup-title { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
-        .setup-subtitle { font-size: 15px; color: var(--text-secondary); font-weight: 500; }
-        
-        .progress-bar {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 24px;
-            gap: 8px;
+        .card + .card, .card + .stack, .stack + .card { margin-top: 12px; }
+        .section-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .eyebrow { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .muted { color: var(--text-secondary); }
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+            background: var(--primary-soft); color: var(--primary);
         }
-        
+        .icon-badge {
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            border-radius: 14px; background: var(--primary-soft); color: var(--primary);
+        }
+        .icon-badge--warning { background: var(--warning-soft); color: var(--warning); }
+        .icon-badge--error { background: var(--error-soft); color: var(--error); }
+        .icon-badge--info { background: #E8EEFB; color: var(--info); }
+        [data-theme="dark"] .icon-badge--info { background: #1A2440; }
+        .icon-badge--solid { background: var(--primary); color: #FFFFFF; }
+
+        .notice {
+            display: flex; gap: 10px; align-items: flex-start;
+            background: var(--warning-soft); border: 1px solid var(--warning-border); color: var(--warning-text);
+            border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.45;
+        }
+        .notice svg { color: var(--warning); margin-top: 1px; }
+
+        /* Top controls (theme + language) */
+        .top-controls {
+            position: absolute; top: 16px; right: 16px; z-index: 50;
+            display: flex; gap: 8px;
+        }
+        .lang-switch, .theme-switch {
+            display: flex; gap: 2px; padding: 3px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .theme-btn, .lang-btn {
+            min-width: 36px; height: 32px; padding: 0 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: none; border-radius: 9px; background: transparent; cursor: pointer;
+            color: var(--text-secondary); font-size: 12px; font-weight: 700;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .theme-btn.active, .lang-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+        /* ---------- Login ---------- */
+        .login-screen {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+            padding: 88px 24px 40px;
+        }
+        .login-content { width: 100%; max-width: 380px; margin: 0 auto; }
+        .logo-icon {
+            width: 64px; height: 64px; border-radius: 20px;
+            background: var(--primary); color: #FFFFFF;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+        }
+        .logo { font-family: var(--font-display); font-size: 34px; font-weight: 800; letter-spacing: -1px; color: var(--text-primary); }
+        .tagline { font-size: 16px; color: var(--text-secondary); margin-top: 6px; font-weight: 500; }
+        .version { display: none; }
+        .features-box { margin: 28px 0; display: flex; flex-direction: column; gap: 14px; }
+        .features-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .feature-item { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; color: var(--text-primary); }
+        .feature-icon {
+            width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+            background: var(--primary-soft); color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-start {
+            width: 100%; height: 52px; padding: 0 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary);
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        .btn-start:active { transform: scale(0.99); }
+        .btn-start.is-primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+        .btn-start.is-ghost { background: transparent; border-color: transparent; color: var(--primary); height: 44px; font-size: 15px; }
+        .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--text-secondary); font-size: 13px; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .skip-link {
+            display: block; margin: 16px auto 0; background: none; border: none; cursor: pointer;
+            color: var(--text-secondary); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+            min-height: 44px; padding: 0 12px;
+        }
+        #authError { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13px; background: var(--error-soft); color: var(--error); }
+
+        /* ---------- Setup ---------- */
+        .setup-screen { min-height: 100vh; padding: 88px 20px 32px; }
+        .setup-header { margin-bottom: 20px; }
+        .setup-title { font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.6px; color: var(--text-primary); }
+        .setup-subtitle { font-size: 15px; color: var(--text-secondary); margin-top: 4px; }
+        .progress-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
         .progress-step {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 15px;
-            color: var(--text-secondary);
-            transition: all 0.3s ease;
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            background: var(--muted-bg); color: var(--text-secondary);
+            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+            transition: background 0.2s ease, color 0.2s ease;
         }
-        
-        .progress-step.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(46,125,50,0.4); }
-        .progress-step.done { background: var(--success); color: white; }
-        .progress-line { width: 40px; height: 3px; background: var(--border); border-radius: 2px; }
-        .progress-line.done { background: var(--success); }
-        
-        .setup-card { background: white; padding: 28px; border-radius: 24px; box-shadow: var(--shadow); }
+        .progress-step.active { background: var(--primary); color: #FFFFFF; }
+        .progress-step.done { background: var(--primary-soft); color: var(--primary); }
+        .progress-line { flex: 1; height: 3px; background: var(--muted-bg); border-radius: 2px; }
+        .progress-line.done { background: var(--primary); }
+        .setup-card { background: var(--card-bg); padding: 24px 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
         .step-content { display: none; }
-        .step-content.active { display: block; animation: slideUp 0.4s ease; }
-        
-        .card-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        
-        .card-title-icon {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-        }
-        
-        .input-group { margin-bottom: 18px; }
-        .input-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
+        .step-content.active { display: block; animation: slideUp 0.3s ease; }
+        .card-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+        .card-title-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; }
+
+        .input-group { margin-bottom: 16px; }
+        .input-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
         .input {
-            width: 100%;
-            padding: 16px 18px;
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            background: var(--background);
-            color: var(--text-primary);
+            width: 100%; height: 50px; padding: 0 16px;
+            border: 1px solid var(--border-strong); border-radius: 14px;
+            font-size: 16px; font-weight: 500; color: var(--text-primary);
+            background: var(--input-bg);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
-        
-        .input:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(46,125,50,0.1);
-        }
-        
+        textarea.input { height: auto; padding: 12px 16px; }
+        .input:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px var(--primary-soft); }
+        .input::placeholder { color: #8796A4; }
+
         .btn {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: all 0.2s ease;
+            width: 100%; height: 52px; padding: 0 16px;
+            border: none; border-radius: 14px; cursor: pointer;
+            font-size: 16px; font-weight: 700; margin-top: 8px;
+            transition: transform 0.1s ease, background 0.15s ease;
         }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(46,125,50,0.3);
+        .btn:active { transform: scale(0.99); }
+        .btn-primary { background: var(--primary); color: #FFFFFF; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        [data-theme="dark"] .btn-primary { color: #0D1318; }
+        .btn-secondary { background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong); }
+
+        .health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .health-card {
+            background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px;
+            padding: 16px 12px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+            transition: border-color 0.15s ease;
         }
-        
-        .btn-secondary {
-            background: var(--background);
-            color: var(--text-secondary);
-            border: 2px solid var(--border);
+        .health-card:hover { border-color: var(--primary); }
+        .health-card.connected { border-color: var(--primary); background: var(--primary-soft); }
+        .health-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--muted-bg); color: var(--text-primary); display: flex; align-items: center; justify-content: center; }
+        .health-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+        .health-status { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+        .health-status.connected { color: var(--primary); }
+
+        /* ---------- Main app ---------- */
+        .app-header { padding: 24px 184px 8px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .app-header .eyebrow { font-size: 13px; }
+        .app-header #headerName { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+        #headerAvatar { display: none; }
+        .content { padding: 12px 20px calc(104px + env(safe-area-inset-bottom)); }
+        .stack { display: flex; flex-direction: column; gap: 12px; }
+
+        .glucose-hero { display: flex; flex-direction: column; gap: 14px; }
+        .glucose-hero .value { font-family: var(--font-display); font-size: 56px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+        .glucose-hero .unit { font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+        #glucoseTrend { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+        #glucoseStatus { font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 12px; background: var(--muted-bg); color: var(--text-secondary); }
+        .sparkline { display: block; width: 100%; height: 92px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .stat { background: var(--card-bg); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow); }
+        .stat-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+        .stat-value { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--text-primary); }
+
+        .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .quick-action {
+            background: none; border: none; cursor: pointer; padding: 0;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            color: var(--text-primary); font-size: 12px; font-weight: 600;
+        }
+        .quick-action .tile {
+            width: 56px; height: 56px; border-radius: 18px;
+            background: var(--card-bg); color: var(--primary); box-shadow: var(--shadow);
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.1s ease;
+        }
+        .quick-action:active .tile { transform: scale(0.96); }
+        .quick-action.is-primary .tile { background: var(--primary); color: #FFFFFF; }
+        [data-theme="dark"] .quick-action.is-primary .tile { color: #0D1318; }
+
+        .ai-card {
+            display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+            padding: 16px; cursor: pointer; color: var(--text-primary); box-shadow: var(--shadow);
+        }
+        .ai-card .title { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+        .ai-card .text { font-size: 13px; color: var(--text-secondary); line-height: 1.4; margin-top: 2px; }
+
+        .nudges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .nudge {
+            display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+            border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface);
+            font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-primary);
         }
 
-        /* Health Cards */
-        .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-        .health-card {
-            background: var(--background);
-            padding: 24px 16px;
-            border-radius: 18px;
-            text-align: center;
-            cursor: pointer;
-            border: 2px solid var(--border);
-            transition: all 0.3s ease;
+        .list-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+        .list-row + .list-row { border-top: 1px solid var(--border); }
+        .list-row .primary { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .list-row .secondary { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .list-row .trailing { margin-left: auto; font-size: 13px; font-weight: 700; }
+
+        /* Bottom navigation */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; z-index: 40;
+            background: var(--surface); border-top: 1px solid var(--border);
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+            padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
         }
-        .health-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .health-card.connected { border-color: var(--success); background: rgba(76,175,80,0.08); }
-        .health-icon { font-size: 36px; margin-bottom: 10px; }
-        .health-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-        .health-status { font-size: 12px; color: var(--text-secondary); margin-top: 6px; font-weight: 600; }
-        .health-status.connected { color: var(--success); }
+        .nav-btn {
+            background: none; border: none; cursor: pointer; position: relative;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 6px 0; min-height: 52px;
+            color: var(--text-secondary); font-size: 11px; font-weight: 600;
+        }
+        .nav-btn.active { color: var(--primary); font-weight: 700; }
     </style>
 </head>
 <body>
     <div class="app">
-        <!-- Top Controls: Language & Theme -->
-        <div class="top-controls">
-            <div class="theme-switch">
-                <button class="theme-btn active" id="btnLight" title="Light Mode">☀️</button>
-                <button class="theme-btn" id="btnDark" title="Dark Mode">🌙</button>
+        <!-- Top Controls: Theme & Language (moved into the header on the main app) -->
+        <div class="top-controls" id="topControls">
+            <div class="theme-switch" role="group" aria-label="Tema">
+                <button class="theme-btn active" id="btnLight" title="Açık tema" aria-label="Açık tema"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></svg></button>
+                <button class="theme-btn" id="btnDark" title="Koyu tema" aria-label="Koyu tema"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
             </div>
-            <div class="lang-switch">
+            <div class="lang-switch" role="group" aria-label="Dil">
                 <button class="lang-btn active" id="btnTR">TR</button>
                 <button class="lang-btn" id="btnEN">EN</button>
             </div>
@@ -424,130 +359,127 @@
         <div id="loginScreen" class="screen active">
             <div class="login-screen">
                 <div class="login-content">
-                    <div class="logo-icon">🩺</div>
-                    <div class="logo">DiaMate Pro</div>
-                    <div class="tagline" data-tr="Akıllı Diyabet Asistanınız" data-en="Your Smart Diabetes Assistant">Akıllı Diyabet Asistanınız</div>
+                    <div class="logo-icon"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5l1.8 1.8 3.5-3.6"/></svg></div>
+                    <h1 class="logo">DiaMate</h1>
+                    <div class="tagline" data-tr="Diyabetini sakin ve net bir şekilde yönet." data-en="Manage your diabetes with calm and clarity.">Diyabetini sakin ve net bir şekilde yönet.</div>
                     <div class="version">v2.0</div>
-                    
+
                     <div class="features-box">
                         <div class="features-title" data-tr="Özellikler" data-en="Features">Özellikler</div>
                         <div class="feature-item">
-                            <div class="feature-icon">📸</div>
-                            <span data-tr="AI Yemek Fotoğrafı Analizi" data-en="AI Food Photo Analysis">AI Yemek Fotoğrafı Analizi</span>
+                            <div class="feature-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/></svg></div>
+                            <span data-tr="Fotoğraftan karbonhidrat tahmini" data-en="Carb estimates from a photo">Fotoğraftan karbonhidrat tahmini</span>
                         </div>
                         <div class="feature-item">
-                            <div class="feature-icon">💉</div>
-                            <span data-tr="Akıllı İnsülin Hesaplama" data-en="Smart Insulin Calculator">Akıllı İnsülin Hesaplama</span>
+                            <div class="feature-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6"/><path d="M9 13h.01"/><path d="M12 13h.01"/><path d="M15 13h.01"/><path d="M9 17h.01"/><path d="M12 17h.01"/><path d="M15 17h.01"/></svg></div>
+                            <span data-tr="Kendi oranlarınla doz hesaplayıcı" data-en="Dose calculator with your own ratios">Kendi oranlarınla doz hesaplayıcı</span>
                         </div>
                         <div class="feature-item">
-                            <div class="feature-icon">📊</div>
-                            <span data-tr="Detaylı Glukoz Takibi" data-en="Detailed Glucose Tracking">Detaylı Glukoz Takibi</span>
+                            <div class="feature-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg></div>
+                            <span data-tr="Glukoz takibi ve raporlar" data-en="Glucose tracking and reports">Glukoz takibi ve raporlar</span>
                         </div>
                         <div class="feature-item">
-                            <div class="feature-icon">🤖</div>
-                            <span data-tr="Kişisel AI Önerileri" data-en="Personal AI Recommendations">Kişisel AI Önerileri</span>
+                            <div class="feature-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div>
+                            <span data-tr="Beslenme ve paternler için AI asistan" data-en="AI assistant for food and patterns">Beslenme ve paternler için AI asistan</span>
                         </div>
                     </div>
-                    
+
                     <!-- Auth Buttons -->
-                    <button class="btn-start" id="btnGoogleSignIn" style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px;">
-                        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                        <span data-tr="Google ile Giriş Yap" data-en="Sign in with Google">Google ile Giriş Yap</span>
+                    <button class="btn-start" id="btnGoogleSignIn">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                        <span data-tr="Google ile devam et" data-en="Continue with Google">Google ile devam et</span>
                     </button>
-                    
-                    <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0;">
-                        <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.3);"></div>
-                        <span style="font-size: 13px; opacity: 0.7;" data-tr="veya" data-en="or">veya</span>
-                        <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.3);"></div>
-                    </div>
-                    
+
+                    <div class="divider"><span data-tr="veya e-posta ile" data-en="or with email">veya e-posta ile</span></div>
+
                     <!-- Email Auth Form -->
-                    <div id="authForm">
-                        <div class="input-group" style="margin-bottom: 12px;">
-                            <input type="email" id="authEmail" class="input" placeholder="E-posta" style="background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); color: white;">
+                    <form id="authForm" onsubmit="return false">
+                        <div class="input-group" style="margin-bottom: 10px;">
+                            <label class="input-label" for="authEmail" data-tr="E-posta" data-en="Email">E-posta</label>
+                            <input type="email" id="authEmail" class="input" autocomplete="email" placeholder="ornek@mail.com">
                         </div>
-                        <div class="input-group" style="margin-bottom: 12px;">
-                            <input type="password" id="authPassword" class="input" placeholder="Şifre (min 6 karakter)" style="background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); color: white;">
+                        <div class="input-group" style="margin-bottom: 14px;">
+                            <label class="input-label" for="authPassword" data-tr="Şifre" data-en="Password">Şifre</label>
+                            <input type="password" id="authPassword" class="input" autocomplete="current-password" placeholder="En az 6 karakter">
                         </div>
-                        <button class="btn-start" id="btnEmailSignIn" style="background: rgba(255,255,255,0.2); border: 2px solid white; margin-bottom: 8px;" data-tr="Giriş Yap" data-en="Sign In">Giriş Yap</button>
-                        <button class="btn-start" id="btnEmailSignUp" style="background: transparent; border: 2px solid rgba(255,255,255,0.5); font-size: 14px; padding: 14px;" data-tr="Hesap Oluştur" data-en="Create Account">Hesap Oluştur</button>
-                    </div>
-                    
-                    <div style="margin-top: 16px;">
-                        <button id="btnSkipAuth" style="background: none; border: none; color: rgba(255,255,255,0.7); font-size: 13px; cursor: pointer; text-decoration: underline;" data-tr="Giriş yapmadan devam et" data-en="Continue without signing in">Giriş yapmadan devam et</button>
-                    </div>
-                    
-                    <div id="authError" style="display: none; margin-top: 12px; padding: 12px; background: rgba(244,67,54,0.2); border-radius: 12px; font-size: 13px;"></div>
+                        <button type="submit" class="btn-start is-primary" id="btnEmailSignIn" data-tr="Giriş yap" data-en="Sign in">Giriş yap</button>
+                        <button type="button" class="btn-start is-ghost" id="btnEmailSignUp" data-tr="Hesap oluştur" data-en="Create account">Hesap oluştur</button>
+                    </form>
+
+                    <button class="skip-link" id="btnSkipAuth" data-tr="Giriş yapmadan devam et" data-en="Continue without signing in">Giriş yapmadan devam et</button>
+
+                    <div id="authError" role="alert"></div>
                 </div>
             </div>
         </div>
-        
+
         <!-- SETUP SCREEN -->
         <div id="setupScreen" class="screen">
             <div class="setup-screen">
                 <div class="setup-header">
-                    <div class="setup-title" data-tr="Profil Kurulumu" data-en="Profile Setup">Profil Kurulumu</div>
-                    <div class="setup-subtitle" data-tr="Kişiselleştirilmiş deneyim için bilgilerinizi girin" data-en="Enter your info for personalized experience">Kişiselleştirilmiş deneyim için bilgilerinizi girin</div>
+                    <h1 class="setup-title" data-tr="Profilini oluştur" data-en="Set up your profile">Profilini oluştur</h1>
+                    <div class="setup-subtitle" data-tr="Önerileri sana göre ayarlamamız için birkaç bilgi." data-en="A few details so we can tailor things to you.">Önerileri sana göre ayarlamamız için birkaç bilgi.</div>
                 </div>
-                
-                <div class="progress-bar">
+
+                <div class="progress-bar" aria-hidden="true">
                     <div class="progress-step active" id="pStep1">1</div>
                     <div class="progress-line" id="pLine1"></div>
                     <div class="progress-step" id="pStep2">2</div>
                     <div class="progress-line" id="pLine2"></div>
                     <div class="progress-step" id="pStep3">3</div>
                 </div>
-                
+
                 <div class="setup-card">
                     <!-- Step 1: Personal Info -->
                     <div id="step1" class="step-content active">
                         <div class="card-title">
-                            <div class="card-title-icon">👤</div>
-                            <span data-tr="Kişisel Bilgiler" data-en="Personal Information">Kişisel Bilgiler</span>
+                            <div class="card-title-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+                            <span data-tr="Kişisel bilgiler" data-en="Personal information">Kişisel bilgiler</span>
                         </div>
-                        
+
                         <div class="input-group">
-                            <label class="input-label" data-tr="Ad Soyad" data-en="Full Name">Ad Soyad</label>
-                            <input type="text" id="userName" class="input" placeholder="Ahmet Yılmaz">
+                            <label class="input-label" for="userName" data-tr="Ad Soyad" data-en="Full Name">Ad Soyad</label>
+                            <input type="text" id="userName" class="input" autocomplete="name" placeholder="Ahmet Yılmaz">
                         </div>
-                        
-                        <div class="input-group">
-                            <label class="input-label" data-tr="Yaş" data-en="Age">Yaş</label>
-                            <input type="number" id="userAge" class="input" placeholder="35">
-                        </div>
-                        
-                        <div class="input-group">
-                            <label class="input-label" data-tr="Cinsiyet" data-en="Gender">Cinsiyet</label>
-                            <select id="userGender" class="input">
-                                <option value="">Seçiniz</option>
-                                <option value="male">Erkek</option>
-                                <option value="female">Kadın</option>
-                            </select>
-                        </div>
-                        
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
                             <div class="input-group">
-                                <label class="input-label" data-tr="Boy (cm)" data-en="Height (cm)">Boy (cm)</label>
-                                <input type="number" id="userHeight" class="input" placeholder="175">
+                                <label class="input-label" for="userAge" data-tr="Yaş" data-en="Age">Yaş</label>
+                                <input type="number" id="userAge" class="input" inputmode="numeric" placeholder="35">
                             </div>
                             <div class="input-group">
-                                <label class="input-label" data-tr="Kilo (kg)" data-en="Weight (kg)">Kilo (kg)</label>
-                                <input type="number" id="userWeight" class="input" placeholder="75">
+                                <label class="input-label" for="userGender" data-tr="Cinsiyet" data-en="Gender">Cinsiyet</label>
+                                <select id="userGender" class="input">
+                                    <option value="">Seçiniz</option>
+                                    <option value="male">Erkek</option>
+                                    <option value="female">Kadın</option>
+                                </select>
                             </div>
                         </div>
-                        
-                        <button class="btn btn-primary" id="btnStep1Next" data-tr="Devam Et" data-en="Continue">Devam Et</button>
+
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                            <div class="input-group">
+                                <label class="input-label" for="userHeight" data-tr="Boy (cm)" data-en="Height (cm)">Boy (cm)</label>
+                                <input type="number" id="userHeight" class="input" inputmode="numeric" placeholder="175">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label" for="userWeight" data-tr="Kilo (kg)" data-en="Weight (kg)">Kilo (kg)</label>
+                                <input type="number" id="userWeight" class="input" inputmode="decimal" placeholder="75">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" id="btnStep1Next" data-tr="Devam et" data-en="Continue">Devam et</button>
                     </div>
-                    
+
                     <!-- Step 2: Health Info -->
                     <div id="step2" class="step-content">
                         <div class="card-title">
-                            <div class="card-title-icon">🏥</div>
-                            <span data-tr="Sağlık Bilgileri" data-en="Health Information">Sağlık Bilgileri</span>
+                            <div class="card-title-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+                            <span data-tr="Sağlık bilgileri" data-en="Health information">Sağlık bilgileri</span>
                         </div>
-                        
+
                         <div class="input-group">
-                            <label class="input-label" data-tr="Diyabet Tipi" data-en="Diabetes Type">Diyabet Tipi</label>
+                            <label class="input-label" for="diabetesType" data-tr="Diyabet tipi" data-en="Diabetes type">Diyabet tipi</label>
                             <select id="diabetesType" class="input">
                                 <option value="">Seçiniz</option>
                                 <option value="type1">Tip 1 Diyabet</option>
@@ -556,9 +488,9 @@
                                 <option value="prediabetes">Prediyabet</option>
                             </select>
                         </div>
-                        
+
                         <div class="input-group">
-                            <label class="input-label" data-tr="Aktivite Seviyesi" data-en="Activity Level">Aktivite Seviyesi</label>
+                            <label class="input-label" for="activityLevel" data-tr="Aktivite seviyesi" data-en="Activity level">Aktivite seviyesi</label>
                             <select id="activityLevel" class="input">
                                 <option value="">Seçiniz</option>
                                 <option value="sedentary">Hareketsiz (Masa başı iş)</option>
@@ -567,54 +499,58 @@
                                 <option value="active">Çok Aktif (Her gün)</option>
                             </select>
                         </div>
-                        
+
                         <div class="input-group">
-                            <label class="input-label" data-tr="Hedef Glukoz Aralığı" data-en="Target Glucose Range">Hedef Glukoz Aralığı (mg/dL)</label>
+                            <label class="input-label" for="targetRange" data-tr="Hedef glukoz aralığı (mg/dL)" data-en="Target glucose range (mg/dL)">Hedef glukoz aralığı (mg/dL)</label>
                             <select id="targetRange" class="input">
                                 <option value="70-140">70 - 140 mg/dL (Standart)</option>
                                 <option value="80-130">80 - 130 mg/dL (Sıkı Kontrol)</option>
                                 <option value="70-180">70 - 180 mg/dL (Esnek)</option>
                             </select>
                         </div>
-                        
-                        <button class="btn btn-secondary" id="btnStep2Back" data-tr="Geri" data-en="Back">Geri</button>
-                        <button class="btn btn-primary" id="btnStep2Next" data-tr="Devam Et" data-en="Continue">Devam Et</button>
+
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                            <button class="btn btn-secondary" id="btnStep2Back" data-tr="Geri" data-en="Back">Geri</button>
+                            <button class="btn btn-primary" id="btnStep2Next" data-tr="Devam et" data-en="Continue">Devam et</button>
+                        </div>
                     </div>
-                    
+
                     <!-- Step 3: Integrations -->
                     <div id="step3" class="step-content">
                         <div class="card-title">
-                            <div class="card-title-icon">📱</div>
-                            <span data-tr="Uygulama Bağlantıları" data-en="App Connections">Uygulama Bağlantıları</span>
+                            <div class="card-title-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
+                            <span data-tr="Bağlantılar" data-en="Connections">Bağlantılar</span>
                         </div>
-                        
-                        <p style="margin-bottom: 20px; color: var(--text-secondary); font-size: 14px;">Sağlık verilerinizi otomatik senkronize edin (opsiyonel)</p>
-                        
+
+                        <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 14px;" data-tr="Sağlık verilerini mobil uygulama üzerinden otomatik senkronize edebilirsin (isteğe bağlı)." data-en="You can sync health data automatically from the mobile app (optional).">Sağlık verilerini mobil uygulama üzerinden otomatik senkronize edebilirsin (isteğe bağlı).</p>
+
                         <div class="health-grid">
                             <div class="health-card" id="appleCard">
-                                <div class="health-icon">🍎</div>
+                                <div class="health-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
                                 <div class="health-title">Apple Health</div>
-                                <div class="health-status" id="appleStatus" style="font-size:10px" data-tr="Mobil Uygulama" data-en="Mobile App">Mobil Uygulama</div>
+                                <div class="health-status" id="appleStatus" data-tr="Mobil uygulama" data-en="Mobile app">Mobil uygulama</div>
                             </div>
                             <div class="health-card" id="googleCard">
-                                <div class="health-icon">💚</div>
+                                <div class="health-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
                                 <div class="health-title">Health Connect</div>
-                                <div class="health-status" id="googleStatus" style="font-size:10px" data-tr="Mobil Uygulama" data-en="Mobile App">Mobil Uygulama</div>
+                                <div class="health-status" id="googleStatus" data-tr="Mobil uygulama" data-en="Mobile app">Mobil uygulama</div>
                             </div>
                             <div class="health-card" id="samsungCard">
-                                <div class="health-icon">💙</div>
+                                <div class="health-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
                                 <div class="health-title">Samsung Health</div>
-                                <div class="health-status" id="samsungStatus" style="font-size:10px" data-tr="Mobil Uygulama" data-en="Mobile App">Mobil Uygulama</div>
+                                <div class="health-status" id="samsungStatus" data-tr="Mobil uygulama" data-en="Mobile app">Mobil uygulama</div>
                             </div>
                             <div class="health-card" id="dexcomCard">
-                                <div class="health-icon">📟</div>
+                                <div class="health-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div>
                                 <div class="health-title">Dexcom CGM</div>
-                                <div class="health-status" id="dexcomStatus" style="font-size:10px" data-tr="Mobil Uygulama" data-en="Mobile App">Mobil Uygulama</div>
+                                <div class="health-status" id="dexcomStatus" data-tr="Mobil uygulama" data-en="Mobile app">Mobil uygulama</div>
                             </div>
                         </div>
-                        
-                        <button class="btn btn-secondary" id="btnStep3Back" data-tr="Geri" data-en="Back">Geri</button>
-                        <button class="btn btn-primary" id="btnComplete" data-tr="Kurulumu Tamamla" data-en="Complete Setup">Kurulumu Tamamla</button>
+
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                            <button class="btn btn-secondary" id="btnStep3Back" data-tr="Geri" data-en="Back">Geri</button>
+                            <button class="btn btn-primary" id="btnComplete" data-tr="Kurulumu tamamla" data-en="Complete setup">Kurulumu tamamla</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -622,144 +558,134 @@
 
         <!-- MAIN APP -->
         <div id="mainApp" class="screen">
-            <!-- App Header -->
-            <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 20px 20px 24px; position: relative;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div style="font-size: 13px; opacity: 0.9; font-weight: 500;" id="greeting" data-tr="Günaydın" data-en="Good morning">Günaydın</div>
-                        <div style="font-size: 22px; font-weight: 800;" id="headerName">Kullanıcı</div>
-                    </div>
-                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;" id="headerAvatar">👤</div>
+            <header class="app-header">
+                <div>
+                    <div class="eyebrow" id="greeting" data-tr="Günaydın" data-en="Good morning">Günaydın</div>
+                    <div id="headerName">Kullanıcı</div>
                 </div>
-            </div>
-            
-            <!-- Content Area -->
-            <div style="padding: 20px; padding-bottom: 100px; background: var(--background); min-height: calc(100vh - 100px);">
-                
+                <div id="headerAvatar" aria-hidden="true"></div>
+            </header>
+
+            <main class="content">
+
                 <!-- DASHBOARD SCREEN -->
                 <div id="dashboardScreen" class="screen active">
-                    <!-- Current Glucose Card -->
-                    <div style="background: white; padding: 24px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow); position: relative; overflow: hidden;">
-                        <div style="position: absolute; top: 0; right: 0; width: 120px; height: 120px; background: linear-gradient(135deg, rgba(46,125,50,0.1) 0%, transparent 70%); border-radius: 0 0 0 100%;"></div>
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-                            <div>
-                                <div style="font-size: 13px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;" data-tr="Mevcut Glukoz" data-en="Current Glucose">Mevcut Glukoz</div>
-                                <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 8px;">
-                                    <span id="currentGlucose" style="font-size: 52px; font-weight: 800; color: var(--success);">--</span>
-                                    <span style="font-size: 18px; color: var(--text-secondary); font-weight: 600;">mg/dL</span>
+                    <div class="stack">
+                        <section class="card glucose-hero" aria-labelledby="glucoseHeroLabel">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                                <div style="display: flex; flex-direction: column; gap: 6px;">
+                                    <span class="eyebrow" id="glucoseHeroLabel" data-tr="Son ölçüm" data-en="Latest reading">Son ölçüm</span>
+                                    <div style="display: flex; align-items: baseline; gap: 6px;">
+                                        <span id="currentGlucose" class="value">--</span>
+                                        <span class="unit">mg/dL</span>
+                                    </div>
+                                </div>
+                                <div id="glucoseTrend"></div>
+                            </div>
+                            <div id="glucoseChart"></div>
+                            <div id="glucoseStatus" role="status">Henüz glukoz ölçümü yok</div>
+                        </section>
+
+                        <div class="stats-grid">
+                            <div class="stat">
+                                <span class="stat-label" data-tr="Karbonhidrat" data-en="Carbs">Karbonhidrat</span>
+                                <span class="stat-value" id="todayCarbs">0g</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label" data-tr="Hızlı insülin" data-en="Rapid insulin">Hızlı insülin</span>
+                                <span class="stat-value" id="todayInsulin">0u</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label" data-tr="Öğün" data-en="Meals">Öğün</span>
+                                <span class="stat-value" id="todayMeals">0</span>
+                            </div>
+                        </div>
+
+                        <div class="quick-grid" role="group" aria-label="Hızlı işlemler">
+                            <button class="quick-action" id="btnQuickGlucose">
+                                <span class="tile"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span>
+                                <span data-tr="Glukoz" data-en="Glucose">Glukoz</span>
+                            </button>
+                            <button class="quick-action" id="btnQuickMeal">
+                                <span class="tile"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 4v3"/></svg></span>
+                                <span data-tr="Öğün" data-en="Meal">Öğün</span>
+                            </button>
+                            <button class="quick-action" id="btnQuickPhoto">
+                                <span class="tile"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/></svg></span>
+                                <span data-tr="Fotoğraf" data-en="Photo">Fotoğraf</span>
+                            </button>
+                            <button class="quick-action is-primary" id="btnQuickDose">
+                                <span class="tile"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6"/><path d="M9 13h.01"/><path d="M12 13h.01"/><path d="M15 13h.01"/><path d="M9 17h.01"/><path d="M12 17h.01"/><path d="M15 17h.01"/></svg></span>
+                                <span data-tr="Doz" data-en="Dose">Doz</span>
+                            </button>
+                        </div>
+
+                        <div id="nudgeContainer" class="nudges" style="display: none;"></div>
+
+                        <div id="aiAssistantCard"></div>
+
+                        <section class="card" aria-labelledby="recentTitle" style="padding: 6px 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0 4px;">
+                                <h2 class="section-title" id="recentTitle" data-tr="Son 24 saat" data-en="Last 24 hours">Son 24 saat</h2>
+                            </div>
+                            <div id="recentActivity"></div>
+                        </section>
+
+                        <section class="card" style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="eyebrow" data-tr="Vücut kitle indeksi" data-en="Body mass index">Vücut kitle indeksi</span>
+                                <div style="display: flex; align-items: baseline; gap: 6px;">
+                                    <span id="bmiValue" class="stat-value">--</span>
+                                    <span class="eyebrow">kg/m²</span>
                                 </div>
                             </div>
-                            <div id="glucoseTrend" style="background: rgba(76,175,80,0.1); padding: 8px 14px; border-radius: 12px; display: flex; align-items: center; gap: 6px;">
-                                <span style="font-size: 18px;">?</span>
-                                <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">Veri yok</span>
-                            </div>
-                        </div>
-                        <div id="glucoseStatus" style="background: var(--background); color: var(--text-secondary); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: center;">Henüz glukoz ölçümü yok</div>
-                    </div>
-                    
-                    <!-- Stats Grid -->
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-                        <div style="background: white; padding: 18px 12px; border-radius: 18px; text-align: center; box-shadow: var(--shadow);">
-                            <div id="todayCarbs" style="font-size: 26px; font-weight: 800; color: var(--primary);">0g</div>
-                            <div style="font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-top: 4px; text-transform: uppercase;" data-tr="Karbonhidrat" data-en="Carbs">Karbonhidrat</div>
-                        </div>
-                        <div style="background: white; padding: 18px 12px; border-radius: 18px; text-align: center; box-shadow: var(--shadow);">
-                            <div id="todayInsulin" style="font-size: 26px; font-weight: 800; color: var(--info);">0u</div>
-                            <div style="font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-top: 4px; text-transform: uppercase;" data-tr="İnsülin" data-en="Insulin">İnsülin</div>
-                        </div>
-                        <div style="background: white; padding: 18px 12px; border-radius: 18px; text-align: center; box-shadow: var(--shadow);">
-                            <div id="todayMeals" style="font-size: 26px; font-weight: 800; color: var(--accent);">0</div>
-                            <div style="font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-top: 4px; text-transform: uppercase;" data-tr="Öğün" data-en="Meals">Öğün</div>
-                        </div>
-                    </div>
-                    
-                    <!-- Quick Actions -->
-                    <div style="background: white; padding: 20px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
-                        <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;" data-tr="Hızlı İşlemler" data-en="Quick Actions">Hızlı İşlemler</div>
-                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
-                            <button class="quick-action" id="btnQuickGlucose" style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border: none; padding: 16px 8px; border-radius: 16px; cursor: pointer;">
-                                <div style="font-size: 28px; margin-bottom: 6px;">🩸</div>
-                                <div style="font-size: 11px; font-weight: 700; color: var(--primary);" data-tr="Glukoz" data-en="Glucose">Glukoz</div>
-                            </button>
-                            <button class="quick-action" id="btnQuickMeal" style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); border: none; padding: 16px 8px; border-radius: 16px; cursor: pointer;">
-                                <div style="font-size: 28px; margin-bottom: 6px;">🍽️</div>
-                                <div style="font-size: 11px; font-weight: 700; color: #E65100;" data-tr="Öğün" data-en="Meal">Öğün</div>
-                            </button>
-                            <button class="quick-action" id="btnQuickPhoto" style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); border: none; padding: 16px 8px; border-radius: 16px; cursor: pointer;">
-                                <div style="font-size: 28px; margin-bottom: 6px;">📸</div>
-                                <div style="font-size: 11px; font-weight: 700; color: #1565C0;" data-tr="Analiz" data-en="Analyze">Analiz</div>
-                            </button>
-                            <button class="quick-action" id="btnQuickDose" style="background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD9 100%); border: none; padding: 16px 8px; border-radius: 16px; cursor: pointer;">
-                                <div style="font-size: 28px; margin-bottom: 6px;">💉</div>
-                                <div style="font-size: 11px; font-weight: 700; color: #AD1457;" data-tr="Doz" data-en="Dose">Doz</div>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- BMI Card -->
-                    <div style="background: white; padding: 20px; border-radius: 24px; margin-bottom: 16px; box-shadow: var(--shadow);">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <div style="font-size: 13px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;" data-tr="Vücut Kitle İndeksi" data-en="Body Mass Index">Vücut Kitle İndeksi</div>
-                                <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 6px;">
-                                    <span id="bmiValue" style="font-size: 36px; font-weight: 800; color: var(--success);">--</span>
-                                    <span style="font-size: 14px; color: var(--text-secondary);">kg/m²</span>
-                                </div>
-                            </div>
-                            <div id="bmiCategory" style="background: rgba(76,175,80,0.1); color: var(--success); padding: 10px 18px; border-radius: 14px; font-size: 14px; font-weight: 700;">--</div>
-                        </div>
-                    </div>
-                    
-                    <!-- Recent Activity -->
-                    <div style="background: white; padding: 20px; border-radius: 24px; box-shadow: var(--shadow);">
-                        <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;" data-tr="Son Aktiviteler" data-en="Recent Activity">Son Aktiviteler</div>
-                        <div id="recentActivity"></div>
+                            <span id="bmiCategory" class="pill">--</span>
+                        </section>
                     </div>
                 </div>
 
                 <!-- GLUCOSE/LOG SCREEN -->
                 <div id="glucoseScreen" class="screen"></div>
-                
+
                 <!-- PHOTO ANALYSIS SCREEN -->
                 <div id="photoScreen" class="screen"></div>
 
                 <!-- DOSE CALCULATOR SCREEN -->
                 <div id="doseScreen" class="screen"></div>
-                
+
                 <!-- REPORTS SCREEN -->
                 <div id="reportsScreen" class="screen"></div>
-                
+
                 <!-- CHAT SCREEN -->
                 <div id="chatScreen" class="screen"></div>
-                
+
                 <!-- PROFILE SCREEN -->
                 <div id="profileScreen" class="screen"></div>
-            </div>
-            
+            </main>
+
             <!-- BOTTOM NAVIGATION -->
-            <div style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(255,255,255,0.98); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);">
-                <button class="nav-btn active" id="navHome" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; cursor: pointer; color: var(--primary); font-size: 10px; font-weight: 700; gap: 4px;">
-                    <span style="font-size: 22px;">🏠</span>
-                    <span data-tr="Ana Sayfa" data-en="Home">Ana Sayfa</span>
+            <nav class="bottom-nav" aria-label="Ana menü">
+                <button class="nav-btn active" id="navHome">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+                    <span data-tr="Ana sayfa" data-en="Home">Ana sayfa</span>
                 </button>
-                <button class="nav-btn" id="navGlucose" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; cursor: pointer; color: var(--text-secondary); font-size: 10px; font-weight: 700; gap: 4px;">
-                    <span style="font-size: 22px;">🩸</span>
+                <button class="nav-btn" id="navGlucose">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
                     <span data-tr="Kayıt" data-en="Log">Kayıt</span>
                 </button>
-                <button class="nav-btn" id="navChat" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; cursor: pointer; color: var(--text-secondary); font-size: 10px; font-weight: 700; gap: 4px; position: relative;">
-                    <span style="font-size: 22px;">🤖</span>
-                    <span data-tr="AI Asistan" data-en="AI Assistant">AI Asistan</span>
-                    <div style="position: absolute; top: 2px; right: 8px; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite;"></div>
+                <button class="nav-btn" id="navChat">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10z"/></svg>
+                    <span data-tr="Asistan" data-en="Assistant">Asistan</span>
                 </button>
-                <button class="nav-btn" id="navReports" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; cursor: pointer; color: var(--text-secondary); font-size: 10px; font-weight: 700; gap: 4px;">
-                    <span style="font-size: 22px;">📊</span>
+                <button class="nav-btn" id="navReports">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>
                     <span data-tr="Raporlar" data-en="Reports">Raporlar</span>
                 </button>
-                <button class="nav-btn" id="navProfile" style="background: none; border: none; display: flex; flex-direction: column; align-items: center; padding: 8px 12px; cursor: pointer; color: var(--text-secondary); font-size: 10px; font-weight: 700; gap: 4px;">
-                    <span style="font-size: 22px;">👤</span>
+                <button class="nav-btn" id="navProfile">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                     <span data-tr="Profil" data-en="Profile">Profil</span>
                 </button>
-            </div>
+            </nav>
         </div>
     </div>
 

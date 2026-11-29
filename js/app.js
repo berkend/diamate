@@ -148,7 +148,7 @@ async function initApp() {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('success') === 'true') {
         clearEntitlementCache();
-        createToast('success', '🎉 ' + t('PRO aboneliğiniz aktif! Tüm özellikler açıldı.', 'Your PRO subscription is active! All features unlocked.'));
+        createToast('success', t('PRO aboneliğiniz aktif! Tüm özellikler açıldı.', 'Your PRO subscription is active! All features unlocked.'));
         // Clean URL
         window.history.replaceState({}, '', window.location.pathname);
     } else if (urlParams.get('canceled') === 'true') {
@@ -264,7 +264,14 @@ function wireAuthHandlers() {
     const btnSkipAuth = document.getElementById('btnSkipAuth');
     if (btnSkipAuth) {
         btnSkipAuth.addEventListener('click', () => {
-            navigateTo('setup');
+            // Guest mode: data stays on this device only; cloud sync and AI need an account
+            currentUser = { id: 'local-guest', email: null, isGuest: true };
+            if (getProfile().setupComplete) {
+                navigateTo('dashboard');
+                updateHeaderUI();
+            } else {
+                navigateTo('setup');
+            }
         });
     }
 }
@@ -412,8 +419,8 @@ function wireSetupFlow() {
         btnComplete.addEventListener('click', async () => {
             setProfile({ setupComplete: true });
             
-            // Save to cloud if logged in
-            if (currentUser) {
+            // Save to cloud if logged in (not in guest mode)
+            if (currentUser && !currentUser.isGuest) {
                 try {
                     const profile = getProfile();
                     await saveProfileToCloud(profile);
@@ -458,10 +465,10 @@ function wireHealthAppConnections() {
     const lang = getLang();
     
     const apps = [
-        { card: 'appleCard', status: 'appleStatus', name: 'Apple Health', platform: 'iOS', icon: '🍎' },
-        { card: 'googleCard', status: 'googleStatus', name: 'Health Connect', platform: 'Android', icon: '💚' },
-        { card: 'samsungCard', status: 'samsungStatus', name: 'Samsung Health', platform: 'Samsung', icon: '💙' },
-        { card: 'dexcomCard', status: 'dexcomStatus', name: 'Dexcom CGM', platform: 'iOS/Android', icon: '📟' }
+        { card: 'appleCard', status: 'appleStatus', name: 'Apple Health', platform: 'iOS'},
+        { card: 'googleCard', status: 'googleStatus', name: 'Health Connect', platform: 'Android'},
+        { card: 'samsungCard', status: 'samsungStatus', name: 'Samsung Health', platform: 'Samsung'},
+        { card: 'dexcomCard', status: 'dexcomStatus', name: 'Dexcom CGM', platform: 'iOS/Android'}
     ];
     
     apps.forEach(app => {
@@ -471,8 +478,8 @@ function wireHealthAppConnections() {
             card.addEventListener('click', () => {
                 // Show info modal/toast instead of alert
                 const message = lang === 'en'
-                    ? `${app.icon} ${app.name}\n\nThis integration requires the DiaMate mobile app.\n\n✓ Available on ${app.platform}\n✓ Coming soon to App Store & Google Play`
-                    : `${app.icon} ${app.name}\n\nBu entegrasyon DiaMate mobil uygulaması gerektirir.\n\n✓ ${app.platform} için mevcut\n✓ Yakında App Store & Google Play'de`;
+                    ? `${app.name}\n\nThis integration requires the DiaMate mobile app.\n\n• Available on ${app.platform}\n• Coming soon to App Store & Google Play`
+                    : `${app.name}\n\nBu entegrasyon DiaMate mobil uygulaması gerektirir.\n\n• ${app.platform} için mevcut\n• Yakında App Store & Google Play'de`;
                 
                 createToast('info', lang === 'en' 
                     ? `${app.name}: Mobile app required` 
@@ -514,7 +521,7 @@ function updateHeaderUI() {
     // Update avatar
     const headerAvatar = document.getElementById('headerAvatar');
     if (headerAvatar) {
-        headerAvatar.textContent = profile.gender === 'male' ? '👨' : profile.gender === 'female' ? '👩' : '👤';
+        headerAvatar.textContent = (profile.name || '').split(' ').filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase();
     }
     
     // Update BMI
@@ -589,7 +596,7 @@ function setTheme(theme) {
     // Update meta theme-color for mobile browsers
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-        metaTheme.setAttribute('content', theme === 'dark' ? '#121212' : '#2E7D32');
+        metaTheme.setAttribute('content', theme === 'dark' ? '#0D1318' : '#F4F6F8');
     }
 }
 
