@@ -24,10 +24,10 @@ Geliştirici: Berken Doğan (Beslenme ve Diyetetik öğrencisi; tek kişilik eki
 - Netlify backend (lokal): `cd backend && npm install && cp .env.example .env` → `npm run dev` (netlify dev).
 - Supabase Edge Functions: Supabase CLI ile (`supabase functions deploy <ad>`); ayrıntı `CLOUDFLARE-DEPLOY.md`.
 - Cloudflare Pages: `npx wrangler pages deploy . --project-name=diamate`.
-- Test yok (`npm test` sadece mesaj basıyor). Kritik mantık (doz hesaplayıcı, kota, güvenlik filtresi) için test eklemek öncelikli iş.
+- Testler: AI güvenlik filtresi → `node --experimental-strip-types supabase/functions/_shared/ai-safety.test.ts`. Doz hesaplayıcı ve kota için henüz test yok; eklemek öncelikli iş.
 
 ## KIRMIZI ÇİZGİLER – asla ihlal etme
-1. **AI asla belirli bir insülin dozu vermez.** Doz soruları doz hesaplayıcıya yönlendirilir. Tüm AI yanıtları güvenlik filtresinden geçmeli; bu filtreyi kaldıran, atlayan ya da zayıflatan bir değişiklik yapma.
+1. **AI asla belirli bir insülin dozu vermez veya hesaplamaz.** Doz soruları doz hesaplayıcıya yönlendirilir. Kurallar tek kaynakta: `supabase/functions/_shared/ai-safety.ts` (giriş filtresi `isDoseRequest`, çıkış filtresi `filterResponse`, system prompt kuralları `getSafetySystemPrompt`). Netlify kopyası `netlify/functions/lib/ai-safety.js` bu dosyadan üretilir; TS'yi değiştirirsen JS'yi yeniden üret. ICR/ISF değerleri AI'ya gönderilmez. Bu filtreyi kaldıran, atlayan ya da zayıflatan bir değişiklik yapma; kural değişikliğinde `node --experimental-strip-types supabase/functions/_shared/ai-safety.test.ts` testleri geçmeli.
 2. **Doz hesaplayıcı mantığına** (formüller, birimler, yuvarlama, mg/dL ↔ mmol/L) dokunmadan önce dur ve beni uyar. Buradaki bir hata doğrudan hasta güvenliği sorunudur. Bu kodda her değişiklik test ile birlikte gelmeli.
 3. **Ham sağlık verisini loglama** (glikoz, öğün, ilaç, uyku vb.), `console.log` dahil. Hata loglarında sadece ID ve hata tipi olsun.
 4. **Gizli anahtarları asla koda veya commit'e yazma** (OpenAI/Groq key, Supabase service role key, JWT secret, IAP/RevenueCat/Dexcom kimlik bilgileri, Stripe secret). Hepsi ortam değişkenlerinden okunur. Supabase **anon key** ön yüzde olabilir (tasarım gereği herkese açık) ama bu yalnızca RLS doğru kurulduğu sürece güvenlidir. Service role key asla ön yüze gitmez.
@@ -37,9 +37,10 @@ Geliştirici: Berken Doğan (Beslenme ve Diyetetik öğrencisi; tek kişilik eki
 8. **Satın alma / abonelik doğrulaması** her zaman sunucu tarafında yapılır; istemciden gelen "pro" bilgisine güvenme.
 
 ## Bilinen riskler (dokunmadan önce benimle konuş)
-- `js/ai-assistant.js` → `generateClientSideResponse`: kullanıcının localStorage'a girdiği API anahtarıyla Groq/OpenRouter/OpenAI'ye **doğrudan tarayıcıdan** istek atıyor. Bu yol sunucu tarafı güvenlik filtresini ve kotayı atlıyor gibi görünüyor (yalnızca system prompt var). Yayın öncesi ya kaldırılmalı ya da aynı güvenlik filtresi bu yola da uygulanmalı.
+- Tarayıcıdan doğrudan AI sağlayıcısına istek atan yol `js/ai-assistant.js`'den kaldırıldı (PR #2). Geri ekleme.
+- `DiaMate-Standalone.html` kendi-anahtarını-getir (BYO key) demo sürümüdür; `.cfignore` ile herkese açık yayından çıkarıldı, yalnızca yerelde açılır.
 - Ödeme için hem Stripe (`netlify/functions/`) hem Apple/Google IAP + RevenueCat (`backend/`) kodu var. Hangisi kullanılacak, netleşmedi.
-- Repoda `node_modules/` klasörleri commit'lenmiş (kökte ve `mobile/`). `.gitignore`'da var ama izleniyorlar. Temizlik ayrı bir işte yapılacak; bu yüzden geniş `git add -A` yerine dosya bazlı `git add` kullan.
+- `node_modules/` artık izlenmiyor (PR #1). `.gitignore`'da kalmalı; repoya geri ekleme.
 
 ## Kod kuralları
 - Yeni bağımlılık eklemeden önce sor; mümkünse mevcut olanlarla çöz.
