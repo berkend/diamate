@@ -2,6 +2,7 @@
 // Replaces Netlify Function: /.netlify/functions/ai-chat
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
+import { isDoseRequest, filterResponse, getSafeDoseResponse, getSafetySystemPrompt } from '../_shared/ai-safety.ts'
 
 const GROQ_API_KEY = Deno.env.get('GROQ_API_KEY')
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY')
@@ -75,6 +76,14 @@ Deno.serve(async (req) => {
     })
   }
 
+  // Dose requests never reach the AI model: redirect to the dose calculator
+  if (lastUserMsg && isDoseRequest(lastUserMsg.content)) {
+    const safe = getSafeDoseResponse(lang)
+    return new Response(JSON.stringify({ text: safe.text, isSafetyResponse: true, showCalculatorButton: true }), {
+      status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
   try {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY)
     const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
@@ -134,13 +143,8 @@ Deno.serve(async (req) => {
       })
     }
 
-    let aiResponse = data.choices[0].message.content
-    if (/(\d+)\s*(ünite|unite|units?|u|IU)/i.test(aiResponse)) {
-      const disclaimer = lang === 'en'
-        ? '\n\n⚠️ *This is a calculated suggestion. Always verify with your healthcare provider.*'
-        : '\n\n⚠️ *Bu hesaplanmış bir öneridir. Her zaman sağlık uzmanınızla doğrulayın.*'
-      aiResponse += disclaimer
-    }
+    // Output safety filter: any specific insulin amount is replaced with the safe response
+    const filtered = filterResponse(data.choices?.[0]?.message?.content ?? '', lang)
 
     // Track usage
     try {
@@ -151,7 +155,7 @@ Deno.serve(async (req) => {
       })
     } catch (e) { console.warn('Usage tracking failed:', e) }
 
-    return new Response(JSON.stringify({ text: aiResponse }), {
+    return new Response(JSON.stringify({ text: filtered.text, showCalculatorButton: filtered.showCalculatorButton }), {
       status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (err) {
@@ -164,42 +168,31 @@ Deno.serve(async (req) => {
 
 function buildSystemPrompt(lang: string, recentContext?: any): string {
   let prompt = lang === 'en'
-    ? `You are DiaMate AI, an intelligent diabetes management assistant that helps with insulin dose calculations.
+    ? `You are DiaMate AI, a supportive diabetes management assistant.
 ## Your Role:
-- Calculate insulin doses based on user's carb ratio and correction factor
 - Help users understand their glucose patterns
 - Provide meal-specific carbohydrate estimates
-- Offer personalized diabetes management advice
-## Dose Calculation Rules:
-- Bolus dose = (Carbs ÷ Carb Ratio) + ((Current BG - Target BG) ÷ Correction Factor)
-- Always show your calculation steps
-- Warn if calculated dose seems unusually high (>15 units for a meal)
-## Safety Guidelines:
-- For hypoglycemia (<70 mg/dL): Recommend 15-20g fast carbs FIRST, no insulin
-- For severe hypo (<54 mg/dL): Emergency action, call for help
-- Always add disclaimer that this is a suggestion, not medical advice
+- Explain in general terms how food, activity, sleep and insulin affect glucose
+- Encourage healthy habits and regular contact with the care team
+You do NOT give or calculate insulin doses; the app's Dose Calculator handles that.
+
+${getSafetySystemPrompt('en')}
 Respond in English.`
-    : `Sen DiaMate AI, insülin doz hesaplamalarında yardımcı olan akıllı bir diyabet yönetim asistanısın.
+    : `Sen DiaMate AI, destekleyici bir diyabet yönetim asistanısın.
 ## Rolün:
-- Kullanıcının karbonhidrat oranı ve düzeltme faktörüne göre insülin dozlarını hesapla
 - Glukoz paternlerini anlamalarına yardımcı ol
 - Öğüne özel karbonhidrat tahminleri sun
-- Kişiselleştirilmiş diyabet yönetimi tavsiyeleri ver
-## Doz Hesaplama Kuralları:
-- Bolus doz = (Karbonhidrat ÷ Karb Oranı) + ((Mevcut KŞ - Hedef KŞ) ÷ Düzeltme Faktörü)
-- Her zaman hesaplama adımlarını göster
-- Hesaplanan doz alışılmadık yüksekse (öğün için >15 ünite) uyar
-## Güvenlik Kuralları:
-- Hipoglisemi (<70 mg/dL) için: ÖNCE 15-20g hızlı karbonhidrat öner, insülin yok
-- Ciddi hipo (<54 mg/dL) için: Acil müdahale, yardım çağır
-- Her zaman bunun bir öneri olduğunu, tıbbi tavsiye olmadığını belirt
+- Yemek, aktivite, uyku ve insülinin kan şekerini nasıl etkilediğini genel olarak açıkla
+- Sağlıklı alışkanlıkları ve sağlık ekibiyle düzenli iletişimi teşvik et
+İnsülin dozu vermezsin ve hesaplamazsın; bunu uygulamadaki Doz Hesaplayıcı yapar.
+
+${getSafetySystemPrompt('tr')}
 Türkçe yanıt ver.`
 
   if (recentContext?.profileFacts) {
     const pf = recentContext.profileFacts
-    prompt += `\n\n## User's Insulin Settings:`
-    if (pf.icr) prompt += `\n- Carb Ratio (ICR): 1:${pf.icr}`
-    if (pf.isf) prompt += `\n- Correction Factor (ISF): 1:${pf.isf}`
+    prompt += `\n\n## User's Settings:`
+    // ICR/ISF are intentionally not sent: the model must not calculate doses
     if (pf.targetLow && pf.targetHigh) prompt += `\n- Target Range: ${pf.targetLow}-${pf.targetHigh} mg/dL`
     if (pf.insulinType) prompt += `\n- Insulin Type: ${pf.insulinType}`
   }
