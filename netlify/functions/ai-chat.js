@@ -16,7 +16,10 @@ const API_KEY = GROQ_API_KEY || OPENAI_API_KEY;
 const API_URL = USE_GROQ 
   ? 'https://api.groq.com/openai/v1/chat/completions'
   : 'https://api.openai.com/v1/chat/completions';
-const MODEL = USE_GROQ ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
+// Groq shut down llama-3.3-70b-versatile on 2026-08-16; its recommended replacement is openai/gpt-oss-120b.
+// Override with the GROQ_MODEL secret if Groq retires this model too.
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+const MODEL = USE_GROQ ? GROQ_MODEL : 'gpt-4o-mini';
 
 // Rate limits
 const IP_DAILY_LIMIT = 30; // Max requests per IP per day (across all accounts)
@@ -167,7 +170,7 @@ exports.handler = async (event) => {
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },
-      body: JSON.stringify({ model: MODEL, messages: aiMessages, max_tokens: 1024, temperature: 0.7 })
+      body: JSON.stringify({ model: MODEL, messages: aiMessages, max_tokens: 1024, temperature: 0.7, ...(USE_GROQ && MODEL.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}) })
     });
 
     const data = await response.json();
