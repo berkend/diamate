@@ -13,7 +13,7 @@ const API_BASE = window.DIAMATE_API_URL || 'https://rvqmbawssxhzqldkdpjo.supabas
 // AI Memory storage key (local conversation history)
 const AI_MEMORY_KEY = 'diamate_ai_memory';
 
-// Client-side API key storage (fallback mode)
+// Legacy client-side API key storage key (only used to clear old keys)
 const API_KEY_STORAGE = 'diamate_ai_api_key';
 
 // Check if we're in local dev mode (no Netlify Functions)
@@ -166,116 +166,22 @@ export async function generateChatResponse(userMessage) {
 }
 
 /**
- * Client-side AI response (fallback when no server)
+ * Fallback when the AI server is unreachable.
+ * Direct browser-to-AI-provider calls were removed: they bypassed server-side
+ * auth, quotas, safety handling and privacy settings.
  */
-async function generateClientSideResponse(userMessage, messages, lang) {
-    const apiKey = localStorage.getItem(API_KEY_STORAGE);
-    
-    if (!apiKey) {
-        return lang === 'en'
-            ? '🚀 **Demo Mode**\n\nAI features require deployment to Netlify.\n\n**For Investors:** This demo shows the UI/UX. Full AI functionality is available in the deployed production version.\n\n**For Developers:** Deploy to Netlify with `OPENAI_API_KEY` environment variable to enable AI.'
-            : '🚀 **Demo Modu**\n\nAI özellikleri Netlify\'a deployment gerektirir.\n\n**Yatırımcılar için:** Bu demo UI/UX\'i gösterir. Tam AI işlevselliği deploy edilmiş production versiyonunda mevcuttur.\n\n**Geliştiriciler için:** AI\'ı etkinleştirmek için `OPENAI_API_KEY` environment variable ile Netlify\'a deploy edin.';
-    }
-    
-    // Detect provider from key
-    let baseUrl, model;
-    if (apiKey.startsWith('gsk_')) {
-        baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
-        model = 'llama-3.1-8b-instant';
-    } else if (apiKey.startsWith('sk-or-')) {
-        baseUrl = 'https://openrouter.ai/api/v1/chat/completions';
-        model = 'meta-llama/llama-3.1-8b-instruct:free';
-    } else {
-        baseUrl = 'https://api.openai.com/v1/chat/completions';
-        model = 'gpt-4o-mini';
-    }
-    
-    const systemPrompt = buildClientSystemPrompt(lang);
-    const aiMessages = [
-        { role: 'system', content: systemPrompt },
-        ...messages
-    ];
-    
-    try {
-        const response = await fetch(baseUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model,
-                messages: aiMessages,
-                max_tokens: 1024,
-                temperature: 0.7
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (!response.ok) {
-            if (response.status === 401) {
-                return lang === 'en' ? '❌ Invalid API key' : '❌ Geçersiz API anahtarı';
-            }
-            return `❌ Error: ${data.error?.message || response.status}`;
-        }
-        
-        return data.choices[0].message.content;
-    } catch (error) {
-        return lang === 'en'
-            ? `❌ Connection error: ${error.message}`
-            : `❌ Bağlantı hatası: ${error.message}`;
-    }
+function generateClientSideResponse(userMessage, messages, lang) {
+    clearLegacyClientApiKey();
+    return lang === 'en'
+        ? '⚠️ The AI assistant is temporarily unavailable. Please check your connection and try again in a moment.'
+        : '⚠️ AI asistanına şu an ulaşılamıyor. Lütfen bağlantınızı kontrol edip birazdan tekrar deneyin.';
 }
 
-function buildClientSystemPrompt(lang) {
-    const profile = getProfile();
-    const todayGlucose = getTodayEntries('glucose');
-    const latestGlucose = getLatestEntry('glucose');
-    
-    let context = '';
-    if (latestGlucose) {
-        context += `\nLatest glucose: ${latestGlucose.value} mg/dL`;
-    }
-    if (todayGlucose.length > 0) {
-        const avg = Math.round(mean(todayGlucose.map(g => g.value)));
-        context += `\nToday's average: ${avg} mg/dL (${todayGlucose.length} readings)`;
-    }
-    
-    // Add insulin settings (icr = insulin-to-carb ratio, isf = insulin sensitivity factor)
-    if (profile.icr) context += `\nCarb Ratio (ICR): 1:${profile.icr} (1 unit per ${profile.icr}g carbs)`;
-    if (profile.isf) context += `\nCorrection Factor (ISF): 1:${profile.isf} (1 unit drops BG by ${profile.isf} mg/dL)`;
-    if (profile.targetLow && profile.targetHigh) context += `\nTarget Range: ${profile.targetLow}-${profile.targetHigh} mg/dL`;
-    
-    return lang === 'en' 
-        ? `You are DiaMate AI, an intelligent diabetes assistant that helps with insulin dose calculations.
-
-DOSE CALCULATION:
-- Meal Bolus = Carbs ÷ ICR
-- Correction Bolus = (Current BG - Target) ÷ ISF
-- Total Bolus = Meal Bolus + Correction Bolus
-
-RULES:
-- Show calculation steps clearly
-- Add disclaimer: "This is a suggestion, verify with your healthcare provider"
-- For hypo (<70 mg/dL): Recommend 15-20g fast carbs FIRST, no insulin
-- Warn if dose >15 units (unusually high)
-
-${context}`
-        : `Sen DiaMate AI, insülin doz hesaplamalarında yardımcı olan akıllı bir diyabet asistanısın.
-
-DOZ HESAPLAMA:
-- Öğün Bolusu = Karbonhidrat ÷ ICR
-- Düzeltme Bolusu = (Mevcut KŞ - Hedef) ÷ ISF
-- Toplam Bolus = Öğün Bolusu + Düzeltme Bolusu
-
-KURALLAR:
-- Hesaplama adımlarını net göster
-- Uyarı ekle: "Bu bir öneridir, sağlık uzmanınızla doğrulayın"
-- Hipo (<70 mg/dL) için: ÖNCE 15-20g hızlı karbonhidrat öner, insülin yok
-- Doz >15 ünite ise uyar (alışılmadık yüksek)
-
-${context}`;
+/**
+ * Remove any API key saved by the old client-side mode.
+ */
+function clearLegacyClientApiKey() {
+    try { localStorage.removeItem(API_KEY_STORAGE); } catch { /* storage unavailable */ }
 }
 
 /**
@@ -340,81 +246,16 @@ export async function analyzePhoto(imageDataUrl) {
 }
 
 /**
- * Client-side photo analysis fallback
+ * Photo analysis fallback when the AI server is unreachable.
  */
-async function analyzePhotoClientSide(imageDataUrl, lang) {
-    const apiKey = localStorage.getItem(API_KEY_STORAGE);
-    
-    if (!apiKey) {
-        return {
-            error: true,
-            message: lang === 'en'
-                ? '🚀 **Demo Mode**\n\nPhoto analysis requires Netlify deployment.\n\n**For Investors:** This demo shows the UI. Full AI photo analysis is available in production.\n\n**For Developers:** Deploy with `OPENAI_API_KEY` to enable.'
-                : '🚀 **Demo Modu**\n\nFotoğraf analizi Netlify deployment gerektirir.\n\n**Yatırımcılar için:** Bu demo UI\'ı gösterir. Tam AI fotoğraf analizi production\'da mevcuttur.\n\n**Geliştiriciler için:** Etkinleştirmek için `OPENAI_API_KEY` ile deploy edin.'
-        };
-    }
-    
-    // Only OpenAI supports vision
-    if (!apiKey.startsWith('sk-') || apiKey.startsWith('sk-or-')) {
-        return {
-            error: true,
-            message: lang === 'en'
-                ? '⚠️ Photo analysis requires OpenAI API key (gpt-4o).'
-                : '⚠️ Fotoğraf analizi OpenAI API key (gpt-4o) gerektirir.'
-        };
-    }
-    
-    try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4o',
-                messages: [{
-                    role: 'user',
-                    content: [
-                        { type: 'text', text: getVisionPrompt(lang) },
-                        { type: 'image_url', image_url: { url: imageDataUrl, detail: 'low' } }
-                    ]
-                }],
-                max_tokens: 500
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (!response.ok) {
-            return { error: true, message: `❌ ${data.error?.message || 'API Error'}` };
-        }
-        
-        const aiResponse = data.choices[0].message.content;
-        const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
-        
-        if (!jsonMatch) {
-            return { error: true, message: '❌ Could not parse response' };
-        }
-        
-        const result = JSON.parse(jsonMatch[0]);
-        
-        return {
-            success: true,
-            items: result.items || [],
-            totalCarbs: result.total_carbs_g || 0,
-            notes: result.notes || '',
-            confidence: result.confidence || 'medium'
-        };
-    } catch (error) {
-        return { error: true, message: `❌ ${error.message}` };
-    }
-}
-
-function getVisionPrompt(lang) {
-    return lang === 'en'
-        ? 'Analyze this food photo. Return ONLY JSON: {"items":[{"name":"","portion":"","carbs_g":0,"confidence":"high|medium|low"}],"total_carbs_g":0,"notes":"","confidence":"high|medium|low"}'
-        : 'Bu yemek fotoğrafını analiz et. SADECE JSON döndür: {"items":[{"name":"","portion":"","carbs_g":0,"confidence":"high|medium|low"}],"total_carbs_g":0,"notes":"","confidence":"high|medium|low"}';
+function analyzePhotoClientSide(imageDataUrl, lang) {
+    clearLegacyClientApiKey();
+    return {
+        error: true,
+        message: lang === 'en'
+            ? '⚠️ Photo analysis is temporarily unavailable. Please try again in a moment.'
+            : '⚠️ Fotoğraf analizi şu an kullanılamıyor. Lütfen birazdan tekrar deneyin.'
+    };
 }
 
 // ==========================================
