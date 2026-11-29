@@ -10,3 +10,6 @@ node_modules/
 # Environment
 .env
 .env.local
+
+# Web build output (scripts/build-web.mjs)
+dist/

@@ -2,6 +2,10 @@
   "name": "diamate-web",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "deploy:web": "node scripts/build-web.mjs && npx wrangler pages deploy dist --project-name=diamate"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "stripe": "^14.0.0"

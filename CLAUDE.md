@@ -11,7 +11,7 @@ Geliştirici: Berken Doğan (Beslenme ve Diyetetik öğrencisi; tek kişilik eki
 ## Mimari (repodan doğrulandı, Kasım 2026)
 - **Web ön yüz:** `index.html`, `DiaMate-Standalone.html` (tek dosyalık sürüm), `js/` (app, router, store, safety, api-client, ai-assistant, supabase, views/).
 - **Web'in şu an çağırdığı backend:** Supabase Edge Functions → `supabase/functions/` (`ai-chat`, `ai-vision`, `entitlement`, `_shared/cors.ts`; TypeScript/Deno). `js/api-client.js` ve `js/ai-assistant.js` `https://<proje>.supabase.co/functions/v1` adresini kullanıyor.
-- **Statik site deploy:** Cloudflare Pages (`wrangler.toml`, `.cfignore`, rehber: `CLOUDFLARE-DEPLOY.md`).
+- **Statik site deploy:** Cloudflare Pages (`wrangler.toml`, rehber: `CLOUDFLARE-DEPLOY.md`). Yalnızca `scripts/build-web.mjs`'in `dist/`'e kopyaladığı dosyalar yayınlanır; yeni bir herkese açık dosya eklersen oradaki `PUBLIC_FILES` listesine ekle. Wrangler `.cfignore` okumaz, repo kökünü (`.`) asla doğrudan deploy etme.
 - **Eski / paralel backend'ler (hangisinin canlı olduğunu değiştirmeden önce SOR):**
   - `netlify/functions/` → `netlify.toml`'un deploy ettiği klasör; Stripe içerir (`create-checkout.js`, `stripe-webhook.js`, `iap-verify.js`).
   - `backend/netlify/functions/` → README'de anlatılan tam sürüm (ai-chat, ai-vision, ai-insight, ai-memory-update, entitlement, iap-apple-verify, iap-google-verify, weekly-summary-cron, cgm-connect, health-sync, health-summary) + `lib/`. Ortam şablonu: `backend/.env.example` (OpenAI/Groq, Supabase, Apple/Google IAP, RevenueCat, Dexcom).
@@ -23,7 +23,7 @@ Geliştirici: Berken Doğan (Beslenme ve Diyetetik öğrencisi; tek kişilik eki
 - Mobil: `cd mobile && npm install` → `npm start` (expo start), `npm run android`, `npm run build:android` / `build:ios` (EAS).
 - Netlify backend (lokal): `cd backend && npm install && cp .env.example .env` → `npm run dev` (netlify dev).
 - Supabase Edge Functions: Supabase CLI ile (`supabase functions deploy <ad>`); ayrıntı `CLOUDFLARE-DEPLOY.md`.
-- Cloudflare Pages: `npx wrangler pages deploy . --project-name=diamate`.
+- Cloudflare Pages: `npm run deploy:web` (önce `dist/` oluşturur, sonra yükler).
 - Testler: AI güvenlik filtresi → `node --experimental-strip-types supabase/functions/_shared/ai-safety.test.ts`. Doz hesaplayıcı ve kota için henüz test yok; eklemek öncelikli iş.
 
 ## KIRMIZI ÇİZGİLER – asla ihlal etme
@@ -38,7 +38,7 @@ Geliştirici: Berken Doğan (Beslenme ve Diyetetik öğrencisi; tek kişilik eki
 
 ## Bilinen riskler (dokunmadan önce benimle konuş)
 - Tarayıcıdan doğrudan AI sağlayıcısına istek atan yol `js/ai-assistant.js`'den kaldırıldı (PR #2). Geri ekleme.
-- `DiaMate-Standalone.html` kendi-anahtarını-getir (BYO key) demo sürümüdür; `.cfignore` ile herkese açık yayından çıkarıldı, yalnızca yerelde açılır.
+- `DiaMate-Standalone.html` kendi-anahtarını-getir (BYO key) demo sürümüdür; `PUBLIC_FILES` listesinde olmadığı için yayınlanmaz, yalnızca yerelde açılır.
 - Ödeme için hem Stripe (`netlify/functions/`) hem Apple/Google IAP + RevenueCat (`backend/`) kodu var. Hangisi kullanılacak, netleşmedi.
 - `node_modules/` artık izlenmiyor (PR #1). `.gitignore`'da kalmalı; repoya geri ekleme.
 
